@@ -259,7 +259,7 @@ pub(super) fn fielders_eof(input: &str) -> IResult<'_, &str, Vec<PlacedPlayer<&s
 /// A single instance of an out, e.g. "Franklin Shoebill out at home"
 pub(super) fn out(input: &str) -> IResult<'_, &str, RunnerOut<&str>> {
     (
-        parse_terminated(" out at ").and_then(verify_name),
+        parse_terminated(" out at ").and_then(verify_player_name),
         try_from_words_m_n(1, 2),
     )
         .map(|(player, base)| RunnerOut {
@@ -272,7 +272,7 @@ pub(super) fn out(input: &str) -> IResult<'_, &str, RunnerOut<&str>> {
 /// A single instance of a runner scoring, e.g. "<bold>Franklin Shoebill scores!</bold>"
 pub(super) fn scores_sentence(input: &str) -> IResult<'_, &str, &str> {
     bold(exclamation(
-        parse_terminated(" scores").and_then(verify_name),
+        parse_terminated(" scores").and_then(verify_player_name),
     ))
     .parse(input)
 }
@@ -280,7 +280,7 @@ pub(super) fn scores_sentence(input: &str) -> IResult<'_, &str, &str> {
 // A single instance of a runner advancing, e.g. "Franklin shoebill to third base."
 pub fn runner_advance_sentence(input: &str) -> IResult<'_, &str, RunnerAdvance<&str>> {
     sentence((
-        parse_terminated(" to ").and_then(verify_name),
+        parse_terminated(" to ").and_then(verify_player_name),
         terminated(try_from_word, tag(" base")),
     ))
     .map(|(runner, base)| RunnerAdvance { runner, base })
@@ -344,10 +344,10 @@ pub(super) fn base_steal_sentence(input: &str) -> IResult<'_, &str, BaseSteal<&s
 
 pub(super) fn assassination(input: &str) -> IResult<'_, &str, Assassination<&str>> {
     let (input, victim_name) = parse_terminated(" was 🗡️ Assassinated by ")
-        .and_then(verify_name)
+        .and_then(verify_player_name)
         .parse(input)?;
     let (input, assassin_name) = parse_terminated(" and returned to the dugout! ")
-        .and_then(verify_name)
+        .and_then(verify_player_name)
         .parse(input)?;
 
     Ok((
@@ -556,7 +556,7 @@ pub(super) fn parse_until_exclamation_point_eof(input: &str) -> IResult<'_, &str
 }
 
 pub(super) fn placed_player_eof(input: &str) -> IResult<'_, &str, PlacedPlayer<&str>> {
-    separated_pair(try_from_word, tag(" "), verify_name)
+    separated_pair(try_from_word, tag(" "), verify_player_name)
         .map(|(place, name)| PlacedPlayer { name, place })
         .parse(input)
 }
@@ -565,10 +565,27 @@ pub(super) fn placed_player_eof(input: &str) -> IResult<'_, &str, PlacedPlayer<&
 ///
 /// This is important because we have events of the form "... [NAME]. [NAME] ..."
 /// make it impossible in the general case to distinguish between the two names (because names can have periods and multiple words in them).
-pub(super) fn verify_name(input: &str) -> IResult<'_, &str, &str> {
-    verify(rest,  |name: &str|
-        name.input_len() >= 3 &&
-        // These words should end in a period 
+pub(super) fn verify_team_name(input: &str) -> IResult<'_, &str, &str> {
+    verify(rest, |name: &str|
+        name_requirements_common(&name)
+    )
+    .parse(input)
+}
+
+pub(super) fn verify_player_name(input: &str) -> IResult<'_, &str, &str> {
+    verify(rest, |name: &str|
+        name_requirements_common(&name) &&
+        // If your name contains "and ", it must be followed by "Friends" or "Joe"
+        //
+        // In order to disambiguate "Christine and Joe II and Mollie Delgado"
+        name.find(" and ").map(|i| &name[i+" and ".len()..]).is_none_or(|remainder| remainder.starts_with("Joe") || remainder.starts_with("Friends"))
+    )
+    .parse(input)
+}
+
+fn name_requirements_common(name: &str) -> bool {
+    name.input_len() >= 3 &&
+        // These words should end in a period
         name.split_whitespace().all(|word| !["Dr", "St", "Jr"].contains(&word)) &&
         // If the name contains a 1-length word, then there are at least 3 words.
         // So that "Victor Rodriguez singles on a line drive to RF Bob E. Qurios V. V. Roussell V to third base." disambiguates correctly
@@ -582,13 +599,7 @@ pub(super) fn verify_name(input: &str) -> IResult<'_, &str, &str> {
         ![' '].contains(&name.chars().last().unwrap()) && // Names shouldn't end with these, and this catches some common logic errors (e.g. forgetting to parse the space after the name)
         // Cleanest fix for https://mmolb.com/watch/68aab8a3318f19d301830b7c?event=316
         // "to 2B" etc. are exceedingly unlikely as a prefix to name
-        name.strip_prefix("to ").map(|rest| try_from_word::<Place>(rest).is_err()).unwrap_or(true) &&
-        // If your name contains "and ", it must be followed by "Friends" or "Joe"
-        // 
-        // In order to disambiguate "Christine and Joe II and Mollie Delgado"
-        name.find(" and ").map(|i| &name[i+" and ".len()..]).is_none_or(|remainder| remainder.starts_with("Joe") || remainder.starts_with("Friends"))
-    )
-    .parse(input)
+        name.strip_prefix("to ").map(|rest| try_from_word::<Place>(rest).is_err()).unwrap_or(true)
 }
 
 pub(super) fn conjoined_name_eof(input: &str) -> IResult<'_, &str, &str> {
@@ -622,7 +633,7 @@ pub(super) fn emoji(input: &str) -> IResult<'_, &str, &str> {
 }
 
 pub(super) fn emoji_team_eof(input: &str) -> IResult<'_, &str, EmojiTeam<&str>> {
-    separated_pair(emoji, tag(" "), verify_name)
+    separated_pair(emoji, tag(" "), verify_team_name)
         .map(|(emoji, name)| EmojiTeam { emoji, name })
         .parse(input)
 }
@@ -1178,7 +1189,7 @@ pub(super) fn door_prize<'output>(
 ) -> IResult<'output, &'output str, DoorPrize<&'output str>> {
     let not_win = |input: &'output str| {
         let (input, player) = parse_terminated(" didn't win a Door Prize.")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .parse(input)?;
         Ok((
             input,
@@ -1190,7 +1201,7 @@ pub(super) fn door_prize<'output>(
     };
     let win = |input: &'output str| {
         let (input, player) = parse_terminated(" won a Door Prize: ")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .parse(input)?;
         let (input, prize) = prize.parse(input)?;
         let (input, _) = tag(".").parse(input)?;
@@ -1694,7 +1705,7 @@ fn injured_by_falling_star(
         };
 
         parse_terminated(text)
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team_name| (team_name, FeedFallingStarOutcome::Injury))
             .parse(input)
     }
@@ -1703,22 +1714,22 @@ fn injured_by_falling_star(
 fn infused_by_falling_star(input: &str) -> IResult<'_, &str, (&str, CelestialEnergyTier)> {
     alt((
         parse_terminated(" began to glow brightly with celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::BeganToGlow)),
         parse_terminated(" begins to glow brightly with celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::BeganToGlow)),
         parse_terminated(" was infused with a glimmer of celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::Infused)),
         parse_terminated(" is infused with a glimmer of celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::Infused)),
         parse_terminated(" was fully charged with an abundance of celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::FullyCharged)),
         parse_terminated(" is fully charged with an abundance of celestial energy!")
-            .and_then(verify_name)
+            .and_then(verify_player_name)
             .map(|team| (team, CelestialEnergyTier::FullyCharged)),
     ))
     .parse(input)
@@ -1727,7 +1738,7 @@ fn infused_by_falling_star(input: &str) -> IResult<'_, &str, (&str, CelestialEne
 fn deflected_falling_star_harmlessly(input: &str) -> IResult<'_, &str, &str> {
     let (input, _) = alt((tag("It deflected off "), tag("It deflects off "))).parse(input)?;
     let (input, player_name) = parse_terminated(" harmlessly.")
-        .and_then(verify_name)
+        .and_then(verify_player_name)
         .parse(input)?;
 
     Ok((input, player_name))
@@ -1910,7 +1921,7 @@ pub(super) fn team_emoji_player_eof<'parse, 'output>(
 ) -> impl MyParser<'output, EmojiPlayer<&'output str>> + 'parse {
     move |input| {
         let (input, (emoji, name)) =
-            separated_pair(team_emoji(side, parsing_context), tag(" "), verify_name)
+            separated_pair(team_emoji(side, parsing_context), tag(" "), verify_team_name)
                 .parse(input)?;
 
         Ok((input, EmojiPlayer { emoji, name }))
@@ -1922,7 +1933,7 @@ pub(super) fn either_team_emoji_player_eof<'parse, 'output>(
 ) -> impl MyParser<'output, EmojiPlayer<&'output str>> + 'parse {
     move |input| {
         let (input, (emoji, name)) =
-            separated_pair(either_team_emoji(parsing_context), tag(" "), verify_name)
+            separated_pair(either_team_emoji(parsing_context), tag(" "), verify_player_name)
                 .parse(input)?;
 
         Ok((input, EmojiPlayer { emoji, name }))

@@ -257,13 +257,19 @@ fn main() {
         let kind = args.kind.as_chron_kind();
         let client = Client::builder().timeout(None).build().unwrap();
         let url = format!("{endpoint}?kind={kind}&id={id}");
-        let entities = client
-            .get(&url)
+
+        let json_str = client.get(url)
             .send()
             .unwrap()
-            .json::<FreeCashewResponse<EntityResponse<Box<serde_json::value::RawValue>>>>()
+            .error_for_status()
             .unwrap()
-            .items;
+            .text()
+            .unwrap();
+        let des = &mut serde_json::Deserializer::from_str(&json_str);
+        let entities_obj: FreeCashewResponse<EntityResponse<Box<serde_json::value::RawValue>>> =
+            serde_path_to_error::deserialize(des).unwrap();
+        let entities = entities_obj.items;
+
         if entities.is_empty() {
             tracing::error!("Didn't find any entities");
         }
