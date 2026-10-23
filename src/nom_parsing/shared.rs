@@ -2014,7 +2014,7 @@ mod test {
         enums::{BaseNameVariant, Day, FairBallType, TopBottom},
         nom_parsing::{
             shared::{
-                delivery, emoji, out, parse_and, try_from_word, try_from_words_m_n, verify_name,
+                delivery, emoji, out, parse_and, try_from_word, try_from_words_m_n, verify_player_name,
             },
             ParsingContext,
         },
@@ -2089,6 +2089,6 @@ mod test {
 
     #[test]
     fn and_joe_ii() {
-        verify_name("Christine and Joe II").unwrap();
+        verify_player_name("Christine and Joe II").unwrap();
     }
 }

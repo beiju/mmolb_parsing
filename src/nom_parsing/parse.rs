@@ -2186,7 +2186,7 @@ mod test {
 
     use crate::{
         enums::{Base, BaseNameVariant, Day, Distance, FairBallType, Place},
-        nom_parsing::{shared::verify_name, ParsingContext},
+        nom_parsing::{shared::verify_player_name, ParsingContext},
         parsed_event::{EmojiTeam, PlacedPlayer, RunnerAdvance, RunnerOut},
         ParsedEventMessage, UnparsingContext,
     };
@@ -2329,19 +2329,19 @@ mod test {
 
     #[test]
     fn stanley_demir_i() {
-        assert_eq!(verify_name("Stanley Demir I"), Ok(("", "Stanley Demir I")))
+        assert_eq!(verify_player_name("Stanley Demir I"), Ok(("", "Stanley Demir I")))
     }
 
     #[test]
     fn dr_connor() {
-        assert!(verify_name("Dr").is_err());
-        assert!(verify_name("Dr. Connor").is_ok());
+        assert!(verify_player_name("Dr").is_err());
+        assert!(verify_player_name("Dr. Connor").is_ok());
     }
 
     #[test]
     fn cecilia_st_galentines() {
-        assert!(verify_name("Cecilia St").is_err());
-        assert!(verify_name("Cecilia St. Galentines").is_ok());
+        assert!(verify_player_name("Cecilia St").is_err());
+        assert!(verify_player_name("Cecilia St. Galentines").is_ok());
     }
 
     #[test]
