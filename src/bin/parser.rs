@@ -139,6 +139,7 @@ enum Kind {
     GameFeed,
     Time,
     TeamEvent,
+    PlayerEvent,
 }
 
 impl Kind {
@@ -152,6 +153,14 @@ impl Kind {
             Kind::GameFeed => "game_feed",
             Kind::Time => "time",
             Kind::TeamEvent => "team", // for feed_event api, this is subject_type
+            Kind::PlayerEvent => "player", // for feed_event api, this is subject_type
+        }
+    }
+
+    fn is_single_feed_event(&self) -> bool {
+        match self {
+            Kind::TeamEvent | Kind::PlayerEvent => true,
+            _ => false,
         }
     }
 }
@@ -251,7 +260,7 @@ fn main() {
     } else {
         "https://freecashe.ws/api/chron/v0"
     };
-    let endpoint = if args.kind == Kind::TeamEvent {
+    let endpoint = if args.kind.is_single_feed_event() {
         format!("{endpoint}/feed_events")
     } else if args.versions {
         format!("{endpoint}/versions")
@@ -280,7 +289,7 @@ fn main() {
     if let Some(id) = &args.id {
         let kind = args.kind.as_chron_kind();
         let client = Client::builder().timeout(None).build().unwrap();
-        let url = if args.kind == Kind::TeamEvent {
+        let url = if args.kind.is_single_feed_event() {
             format!("{endpoint}?subject_type={kind}&event_id={id}")
         } else {
             format!("{endpoint}?kind={kind}&id={id}")
@@ -294,7 +303,7 @@ fn main() {
             .text()
             .unwrap();
         let des = &mut serde_json::Deserializer::from_str(&json_str);
-        let entities_obj = if args.kind == Kind::TeamEvent {
+        let entities_obj = if args.kind.is_single_feed_event() {
             let entities_obj: FreeCashewResponse<FeedEventResponse<Box<serde_json::value::RawValue>>> =
                 serde_path_to_error::deserialize(des).unwrap();
             FreeCashewResponse {
@@ -391,6 +400,13 @@ fn get_func<'a, 'b>() -> impl Fn(
             progress_report,
             event_variants,
             team_event_inner,
+        ),
+        Kind::PlayerEvent => ingest(
+            response,
+            args,
+            progress_report,
+            event_variants,
+            player_event_inner,
         ),
     }
 }
@@ -826,6 +842,46 @@ fn team_event_inner(
         writeln!(f, "{}", serde_json::to_string(&parsed_text).unwrap()).unwrap();
     }
     _team_event_span_guard
+}
+
+fn player_event_inner(
+    event: FeedEvent,
+    response: EitherResponse<Box<serde_json::value::RawValue>>,
+    args: &Args,
+    _event_variants: Option<&mut HashSet<String>>,
+) -> EnteredSpan {
+    let _player_event_span_guard = tracing::span!(Level::INFO, "Player Feed Event").entered();
+
+    let EitherResponse::FeedEvent(response) = response else {
+        tracing::error!("Player event response must be a Feed Event. (Note: Player event is different from player feed)");
+        return _player_event_span_guard;
+    };
+
+    let mut output = args
+        .output_folder
+        .as_ref()
+        .map(|folder| File::create(format!("{folder}/{}.json", response.event_id)).unwrap());
+
+    let parsed_text = parse_player_feed_event(&event);
+    if tracing::enabled!(Level::WARN) {
+        let unparsed = parsed_text.unparse(&event);
+        if event.text != unparsed {
+            tracing::warn!(
+                "Feed event round trip failure expected:\n'{}'\nGot:\n'{}'",
+                event.text,
+                unparsed
+            );
+        }
+    }
+
+    if args.verbose {
+        info!("{:?} ({})", parsed_text, event.text);
+    }
+
+    if let Some(f) = &mut output {
+        writeln!(f, "{}", serde_json::to_string(&parsed_text).unwrap()).unwrap();
+    }
+    _player_event_span_guard
 }
 
 fn check<S>(event: &ParsedEventMessage<S>) -> String {
