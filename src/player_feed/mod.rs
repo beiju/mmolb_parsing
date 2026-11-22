@@ -243,6 +243,9 @@ pub enum ParsedPlayerFeedEventText<S> {
         player_name: S,
         new_purpose: [Attribute; 3],
     },
+    PlayerWonHomeRunChallenge {
+        player_name: S,
+    },
 }
 
 impl<S: Display> ParsedPlayerFeedEventText<S> {
@@ -462,6 +465,9 @@ impl<S: Display> ParsedPlayerFeedEventText<S> {
             ParsedPlayerFeedEventText::PlayerReborn { player_name, new_purpose } => {
                 let [attr1, attr2, attr3] = new_purpose;
                 format!("{player_name} died and was Reborn with a new purpose: {attr1}, {attr2}, and {attr3}.")
+            }
+            ParsedPlayerFeedEventText::PlayerWonHomeRunChallenge { player_name } => {
+                format!("{player_name} was infused with celestial energy for winning the Home Run Challenge!")
             }
         }
     }

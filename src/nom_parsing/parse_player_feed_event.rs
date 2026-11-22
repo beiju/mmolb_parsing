@@ -58,6 +58,7 @@ pub fn parse_player_feed_event(event: &FeedEvent) -> ParsedPlayerFeedEventText<&
         FeedEventType::Boon => boon(event).parse(event.text.as_str()),
         FeedEventType::Retirement => retirement(event).parse(event.text.as_str()),
         FeedEventType::Rebirth => rebirth(event).parse(event.text.as_str()),
+        FeedEventType::Modification => modification(event).parse(event.text.as_str()),
         // TODO More descriptive error message
         FeedEventType::Lottery => fail().parse(event.text.as_str()),
         FeedEventType::Maintenance => fail().parse(event.text.as_str()),
@@ -144,7 +145,7 @@ fn augment<'output>(event: &'output FeedEvent) -> impl PlayerFeedEventParser<'ou
         "Augment Feed Event",
         alt((
             attribute_gain(),
-            modification(),
+            augment_modification(),
             enchantment_s1a(),
             enchantment_s1b(),
             enchantment_s2(),
@@ -444,7 +445,7 @@ fn swap_places<'output>() -> impl PlayerFeedEventParser<'output> {
     )
 }
 
-fn modification<'output>() -> impl PlayerFeedEventParser<'output> {
+fn augment_modification<'output>() -> impl PlayerFeedEventParser<'output> {
     |input| {
         if let Ok((input, player_name)) = (parse_terminated(" lost the ")).parse(input) {
             let (_, player_name) = verify_player_name(player_name)?;
@@ -756,6 +757,17 @@ fn rebirth(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
         alt((
             player_reborn
                 .map(|(player_name, new_purpose)| ParsedPlayerFeedEventText::PlayerReborn { player_name, new_purpose }),
+            fail(),
+        )),
+    )
+}
+
+fn modification(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
+    context(
+        "Modification Feed Event",
+        alt((
+            parse_terminated(" was infused with celestial energy for winning the Home Run Challenge!")
+                .map(|player_name| ParsedPlayerFeedEventText::PlayerWonHomeRunChallenge { player_name }),
             fail(),
         )),
     )

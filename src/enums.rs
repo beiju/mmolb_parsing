@@ -1310,6 +1310,7 @@ pub enum FeedEventType {
     Boon,
     Retirement,
     Rebirth,
+    Modification,
 }
 
 #[derive(

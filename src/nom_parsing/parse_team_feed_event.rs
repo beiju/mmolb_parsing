@@ -71,6 +71,8 @@ pub fn parse_team_feed_event(event: &FeedEvent) -> ParsedTeamFeedEventText<&str>
         FeedEventType::Boon => boon().parse(event.text.as_str()),
         FeedEventType::Retirement => retirement().parse(event.text.as_str()),
         FeedEventType::Rebirth => rebirth().parse(event.text.as_str()),
+        // TODO More descriptive error message
+        FeedEventType::Modification => fail().parse(event.text.as_str()),
     };
     match result.finish() {
         Ok(("", output)) => output,
