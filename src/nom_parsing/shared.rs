@@ -900,15 +900,14 @@ pub(super) fn aurora_players<'parse, 'output: 'parse>(
         let (input, first_team_emoji) = tag(first.emoji).parse(input)?;
         let (input, _) = tag(" ").parse(input)?;
 
-        try_all_consuming_splits_str(
+        let (input, players_str) = parse_terminated(" snapped photos of the aurora.").parse(input)?;
+        let (_, output) = try_all_consuming_splits_str(
             " and ",
             |first_player| placed_player_eof(first_player),
             move |first_player, input| {
                 let (input, second_team_emoji) = tag(second.emoji).parse(input)?;
                 let (input, _) = tag(" ").parse(input)?;
-                let (input, second_player) = parse_terminated(" snapped photos of the aurora.")
-                    .and_then(placed_player_eof)
-                    .parse(input)?;
+                let (input, second_player) = placed_player_eof.parse(input)?;
 
                 Ok((
                     input,
@@ -921,7 +920,9 @@ pub(super) fn aurora_players<'parse, 'output: 'parse>(
                 ))
             },
         )
-        .parse(input)
+        .parse(players_str)?;
+
+        Ok((input, output))
     }
 }
 
