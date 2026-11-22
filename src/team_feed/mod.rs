@@ -288,6 +288,10 @@ pub enum ParsedTeamFeedEventText<S> {
     GoingHome {
         player_names: [S; 2],
     },
+    PlayerReborn {
+        player_name: S,
+        new_purpose: [Attribute; 3],
+    },
 }
 
 impl<S: Display> ParsedTeamFeedEventText<S> {
@@ -579,6 +583,10 @@ impl<S: Display> ParsedTeamFeedEventText<S> {
             }
             ParsedTeamFeedEventText::GoingHome { player_names: [player1, player2] } => {
                 format!("{player1} swapped with {player2} via Going Home.")
+            }
+            ParsedTeamFeedEventText::PlayerReborn { player_name, new_purpose } => {
+                let [attr1, attr2, attr3] = new_purpose;
+                format!("{player_name} died and was Reborn with a new purpose: {attr1}, {attr2}, and {attr3}.")
             }
         }
     }

@@ -1997,6 +1997,19 @@ pub(super) fn player_retired(input: &str) -> IResult<'_, &str, &str> {
     Ok((input, player_name))
 }
 
+pub(super) fn player_reborn(input: &str) -> IResult<'_, &str, (&str, [Attribute; 3])> {
+    let (input, player_name) = parse_terminated(" died and was Reborn with a new purpose: ").parse(input)?;
+
+    let (input, attr1) = try_from_word.parse(input)?;
+    let (input, _) = tag(", ").parse(input)?;
+    let (input, attr2) = try_from_word.parse(input)?;
+    let (input, _) = tag(", and ").parse(input)?;
+    let (input, attr3) = try_from_word.parse(input)?;
+    let (input, _) = tag(".").parse(input)?;
+
+    Ok((input, (player_name, [attr1, attr2, attr3])))
+}
+
 pub(super) fn named_greater_swap(
     augment_name: &str,
 ) -> impl Fn(&str) -> IResult<'_, &str, [&str; 2]> + use<'_> {

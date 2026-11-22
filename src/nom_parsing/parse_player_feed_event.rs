@@ -1,4 +1,4 @@
-use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_greater_augment_mod, player_moved, player_positions_swapped, player_reflected, player_relegated, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
+use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_greater_augment_mod, player_moved, player_positions_swapped, player_reborn, player_reflected, player_relegated, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
 use crate::enums::DurabilityType;
 use crate::feed_event::PlayerGreaterAugment;
 use crate::{
@@ -57,6 +57,7 @@ pub fn parse_player_feed_event(event: &FeedEvent) -> ParsedPlayerFeedEventText<&
         FeedEventType::Roster => roster(event).parse(event.text.as_str()),
         FeedEventType::Boon => boon(event).parse(event.text.as_str()),
         FeedEventType::Retirement => retirement(event).parse(event.text.as_str()),
+        FeedEventType::Rebirth => rebirth(event).parse(event.text.as_str()),
         // TODO More descriptive error message
         FeedEventType::Lottery => fail().parse(event.text.as_str()),
         FeedEventType::Maintenance => fail().parse(event.text.as_str()),
@@ -744,6 +745,17 @@ fn retirement(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
         alt((
             player_retired
                 .map(|player_name| ParsedPlayerFeedEventText::NewRetirement { player_name }),
+            fail(),
+        )),
+    )
+}
+
+fn rebirth(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
+    context(
+        "Rebirth Feed Event",
+        alt((
+            player_reborn
+                .map(|(player_name, new_purpose)| ParsedPlayerFeedEventText::PlayerReborn { player_name, new_purpose }),
             fail(),
         )),
     )
