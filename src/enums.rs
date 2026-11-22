@@ -1406,6 +1406,9 @@ pub enum Day {
     PostseasonPreview,
     #[serde(rename = "Superstar Game")]
     SuperstarGame,
+    // Most of the time this is identified as superstar break or superstar day N
+    #[serde(rename = "Home Run Challenge")]
+    HomeRunChallenge,
     Holiday,
     Preseason,
     Election,
@@ -1491,6 +1494,7 @@ impl Display for Day {
             Self::Event => write!(f, "Event"),
             Self::SuperstarGame => write!(f, "Superstar Game"),
             Self::Offseason => write!(f, "Offseason"),
+            Self::HomeRunChallenge => write!(f, "Home Run Challenge"),
         }
     }
 }
