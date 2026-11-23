@@ -1,4 +1,4 @@
-use super::shared::{augment_event, augmented_roster_group, bulk_immunized, emoji, emoji_team_eof, emoji_team_eof_maybe_no_space, feed_event_consumption_contest_specific, feed_event_contained, feed_event_delivery_discarded, feed_event_door_prize, feed_event_equipped_door_prize, feed_event_party, feed_event_wither, named_greater_swap, parse_until_period_eof, player_positions_swapped, player_reborn, player_reflected, player_retired, player_trained, players_election_swapped, purified, restyle, team_election_purified, training, verify_player_name, verify_team_name, Error, IResult};
+use super::shared::{augment_event, augmented_roster_group, bulk_immunized, emoji, emoji_team_eof, emoji_team_eof_maybe_no_space, feed_event_consumption_contest_specific, feed_event_contained, feed_event_delivery_discarded, feed_event_door_prize, feed_event_equipped_door_prize, feed_event_party, feed_event_wither, named_greater_swap, parse_until_period_eof, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_retired, player_trained, players_election_swapped, purified, restyle, team_election_purified, training, verify_player_name, verify_team_name, Error, IResult};
 use crate::enums::{PositionType, Slot};
 use crate::feed_event::{AttributeChange, GreaterAugment};
 use crate::nom_parsing::shared::{
@@ -1030,8 +1030,10 @@ fn rebirth<'output>() -> impl TeamFeedEventParser<'output> {
     context(
         "Rebirth Feed Event",
         alt((
-            player_reborn
-                .map(|(player_name, new_purpose)| ParsedTeamFeedEventText::PlayerReborn { player_name, new_purpose }),
+            player_reborn_with_new_purpose
+                .map(|(player_name, new_purpose)| ParsedTeamFeedEventText::PlayerRebornWithNewPurpose { player_name, new_purpose }),
+            player_reborn_with_lesser_durability
+                .map(|(player_name, durability)| ParsedTeamFeedEventText::PlayerRebornWithLesserDurability { player_name, durability }),
             fail(),
         )),
     )

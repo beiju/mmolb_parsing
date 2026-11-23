@@ -239,9 +239,13 @@ pub enum ParsedPlayerFeedEventText<S> {
     GoingHome {
         player_names: [S; 2],
     },
-    PlayerReborn {
+    PlayerRebornWithNewPurpose {
         player_name: S,
         new_purpose: [Attribute; 3],
+    },
+    PlayerRebornWithLesserDurability {
+        player_name: S,
+        durability: i32,
     },
     PlayerWonHomeRunChallenge {
         player_name: S,
@@ -462,9 +466,12 @@ impl<S: Display> ParsedPlayerFeedEventText<S> {
             ParsedPlayerFeedEventText::GoingHome { player_names: [player1, player2] } => {
                 format!("{player1} swapped with {player2} via Going Home.")
             },
-            ParsedPlayerFeedEventText::PlayerReborn { player_name, new_purpose } => {
+            ParsedPlayerFeedEventText::PlayerRebornWithNewPurpose { player_name, new_purpose } => {
                 let [attr1, attr2, attr3] = new_purpose;
                 format!("{player_name} died and was Reborn with a new purpose: {attr1}, {attr2}, and {attr3}.")
+            }
+            ParsedPlayerFeedEventText::PlayerRebornWithLesserDurability { player_name, durability } => {
+                format!("{player_name} was Reborn with {durability} Lesser Durability.")
             }
             ParsedPlayerFeedEventText::PlayerWonHomeRunChallenge { player_name } => {
                 format!("{player_name} was infused with celestial energy for winning the Home Run Challenge!")

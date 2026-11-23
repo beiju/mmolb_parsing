@@ -1,4 +1,4 @@
-use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_greater_augment_mod, player_moved, player_positions_swapped, player_reborn, player_reflected, player_relegated, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
+use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_greater_augment_mod, player_moved, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_relegated, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
 use crate::enums::DurabilityType;
 use crate::feed_event::PlayerGreaterAugment;
 use crate::{
@@ -755,8 +755,10 @@ fn rebirth(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
     context(
         "Rebirth Feed Event",
         alt((
-            player_reborn
-                .map(|(player_name, new_purpose)| ParsedPlayerFeedEventText::PlayerReborn { player_name, new_purpose }),
+            player_reborn_with_new_purpose
+                .map(|(player_name, new_purpose)| ParsedPlayerFeedEventText::PlayerRebornWithNewPurpose { player_name, new_purpose }),
+            player_reborn_with_lesser_durability
+                .map(|(player_name, durability)| ParsedPlayerFeedEventText::PlayerRebornWithLesserDurability { player_name, durability }),
             fail(),
         )),
     )
