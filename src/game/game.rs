@@ -187,6 +187,48 @@ pub struct Game {
     #[serde_as(as = "SometimesMissingHelper<HashMap<_, MaybeRecognizedHelper<_>>>")]
     pub temp_flood_pitcher_restore: AddedLaterResult<HashMap<String, MaybeRecognizedResult<Slot>>>,
 
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub uses_ballpark_effects: AddedLaterResult<bool>,
+
+    // Looking at the structure of this, I suspect it changes over the course of
+    // a game, and I don't want to restrict parsing in any way that might cause
+    // an otherwise-valid game to fail to deserialize. So I'm just going to put
+    // it into a generic JSON value container for now.
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub solar_eclipse_contest: AddedLaterResult<serde_json::Value>,
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub solar_eclipse_event: AddedLaterResult<serde_json::Value>,
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub solar_eclipse_return_state: AddedLaterResult<serde_json::Value>,
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub solar_eclipse_triggered: AddedLaterResult<serde_json::Value>,
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub solar_eclipse_winner: AddedLaterResult<serde_json::Value>,
+
     #[serde(flatten, deserialize_with = "extra_fields_deserialize")]
     pub extra_fields: serde_json::Map<String, serde_json::Value>,
 }

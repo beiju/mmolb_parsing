@@ -125,6 +125,14 @@ pub enum EventType {
     #[strum(to_string = "Weather_Pollen")]
     #[serde(rename = "Weather_Pollen")]
     WeatherPollen,
+
+    // Season 17
+    #[strum(to_string = "Weather_SolarEclipseCountdown")]
+    #[serde(rename = "Weather_SolarEclipseCountdown")]
+    WeatherSolarEclipseCountdown,
+    #[strum(to_string = "Weather_SolarEclipse")]
+    #[serde(rename = "Weather_SolarEclipse")]
+    WeatherSolarEclipse,
 }
 
 /// Top or bottom of an inning.

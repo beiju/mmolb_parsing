@@ -125,6 +125,8 @@ pub fn parse_event<'parse, 'output: 'parse>(
         EventType::WeatherNoisy => weather_noisy().parse(event.message.as_str()),
         EventType::EndGameTokens => end_game_tokens().parse(&event.message),
         EventType::WeatherPollen => weather_pollen().parse(&event.message),
+        EventType::WeatherSolarEclipseCountdown => weather_solar_eclipse_countdown().parse(&event.message),
+        EventType::WeatherSolarEclipse => weather_solar_eclipse(parsing_context).parse(&event.message),
     }
     .finish()
     .map(|(_, o)| o)
@@ -2178,6 +2180,52 @@ fn weather_pollen<'parse, 'output: 'parse>(
     };
 
     context("Weather Pollen", f)
+}
+
+fn weather_solar_eclipse_countdown<'parse, 'output: 'parse>(
+) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
+    let f = |input| {
+        let (input, _) = tag("⚫ The Solar Eclipse will reach Totality in ").parse(input)?;
+        let (input, seconds_until_totality) = u32.parse(input)?;
+        let (input, _) = tag(if seconds_until_totality == 1 { " second" } else { " seconds" }).parse(input)?;
+
+        Ok((
+            input,
+            ParsedEventMessage::SolarEclipseCountdown {
+                seconds_until_totality,
+            },
+        ))
+    };
+
+    context("Weather SolarEclipseCountdown", f)
+}
+
+fn weather_solar_eclipse<'parse, 'output: 'parse>(
+    parsing_context: &'parse ParsingContext<'parse>,
+) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
+    let loom = |input| {
+        let (input, _) = tag("⚫ The Solar Eclipse looms overhead. Players stop to gaze.").parse(input)?;
+        Ok((input, ParsedEventMessage::SolarEclipseLooms))
+    };
+
+    let look = |input| {
+        let (input, player_emoji_name) = parse_terminated(" looked at the Solar Eclipse for ").parse(input)?;
+        let (_, player) = either_team_emoji_player_eof(parsing_context).parse(player_emoji_name)?;
+        let (input, seconds_looked) = u32.parse(input)?;
+        let (input, _) = tag(if seconds_looked == 1 { " second." } else { " seconds." }).parse(input)?;
+        Ok((input, ParsedEventMessage::SolarEclipsePlayerLooked {
+            player,
+            seconds_looked,
+        }))
+    };
+
+    let eclipsed = |input| {
+        let (input, player_emoji_name) = parse_terminated(" was ⚫ Eclipsed!").parse(input)?;
+        let (_, player) = either_team_emoji_player_eof(parsing_context).parse(player_emoji_name)?;
+        Ok((input, ParsedEventMessage::SolarEclipsePlayerEclipsed { player }))
+    };
+
+    context("Weather SolarEclipse", alt((loom, look, eclipsed)))
 }
 
 #[cfg(test)]

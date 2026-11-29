@@ -390,6 +390,19 @@ pub enum ParsedEventMessage<S> {
         losing_team: EmojiTeam<S>,
         losing_team_pollen: u32,
     },
+
+    // Season 17
+    SolarEclipseCountdown {
+        seconds_until_totality: u32,
+    },
+    SolarEclipseLooms,
+    SolarEclipsePlayerLooked {
+        player: EmojiPlayer<S>,
+        seconds_looked: u32,
+    },
+    SolarEclipsePlayerEclipsed {
+        player: EmojiPlayer<S>,
+    },
 }
 
 impl<S> ParsedEventMessage<S> {
@@ -445,6 +458,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -500,6 +517,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -555,6 +576,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -610,6 +635,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -665,6 +694,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -720,6 +753,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -775,6 +812,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -830,6 +871,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 
@@ -885,6 +930,10 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::WeatherProsperityS13 { .. } => None,
             ParsedEventMessage::PartyFriendship { .. } => None,
             ParsedEventMessage::WeatherPollen { .. } => None,
+            ParsedEventMessage::SolarEclipseCountdown { .. } => None,
+            ParsedEventMessage::SolarEclipseLooms => None,
+            ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
+            ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
         }
     }
 }
@@ -1867,6 +1916,21 @@ impl<S: Display> ParsedEventMessage<S> {
                 losing_team_pollen,
             } => {
                 format!("{winning_team} earned {winning_team_pollen} 🏵️. {losing_team} earned {losing_team_pollen} 🏵️.")
+            }
+            Self::SolarEclipseCountdown {
+                seconds_until_totality,
+            } => {
+                format!("⚫ The Solar Eclipse will reach Totality in {seconds_until_totality} seconds")
+            }
+            Self::SolarEclipseLooms => {
+                "⚫ The Solar Eclipse looms overhead. Players stop to gaze.".to_string()
+            }
+            Self::SolarEclipsePlayerLooked { player, seconds_looked } => {
+                let seconds = if *seconds_looked == 1 { "second" } else { "seconds" };
+                format!("{player} looked at the Solar Eclipse for {seconds_looked} {seconds}.")
+            }
+            Self::SolarEclipsePlayerEclipsed { player } => {
+                format!("{player} was ⚫ Eclipsed!")
             }
         }
     }
