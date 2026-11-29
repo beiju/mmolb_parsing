@@ -5,7 +5,7 @@ use serde_with::serde_as;
 
 use crate::enums::{BenchSlot, Day, DurabilityType, Slot};
 use crate::feed_event::PlayerGreaterAugment;
-use crate::parsed_event::{EmojiTeam, GrowAttributeChange, Item};
+use crate::parsed_event::{EmojiPlayer, EmojiTeam, GrowAttributeChange, Item};
 use crate::{
     enums::{Attribute, FeedEventType, ModificationType},
     feed_event::{
@@ -250,6 +250,9 @@ pub enum ParsedPlayerFeedEventText<S> {
     PlayerWonHomeRunChallenge {
         player_name: S,
     },
+    PlayerEclipsed {
+        player: EmojiPlayer<S>,
+    },
 }
 
 impl<S: Display> ParsedPlayerFeedEventText<S> {
@@ -475,6 +478,9 @@ impl<S: Display> ParsedPlayerFeedEventText<S> {
             }
             ParsedPlayerFeedEventText::PlayerWonHomeRunChallenge { player_name } => {
                 format!("{player_name} was infused with celestial energy for winning the Home Run Challenge!")
+            }
+            ParsedPlayerFeedEventText::PlayerEclipsed { player } => {
+                format!("{player} was ⚫ Eclipsed!")
             }
         }
     }

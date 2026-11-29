@@ -296,6 +296,9 @@ pub enum ParsedTeamFeedEventText<S> {
         player_name: S,
         durability: i32,
     },
+    PlayerEclipsed {
+        player: EmojiPlayer<S>,
+    },
 }
 
 impl<S: Display> ParsedTeamFeedEventText<S> {
@@ -594,6 +597,9 @@ impl<S: Display> ParsedTeamFeedEventText<S> {
             }
             ParsedTeamFeedEventText::PlayerRebornWithLesserDurability { player_name, durability } => {
                 format!("{player_name} was Reborn with {durability} Lesser Durability.")
+            }
+            ParsedTeamFeedEventText::PlayerEclipsed { player } => {
+                format!("{player} was ⚫ Eclipsed!")
             }
         }
     }

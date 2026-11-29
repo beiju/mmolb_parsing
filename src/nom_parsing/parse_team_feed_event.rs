@@ -1,4 +1,4 @@
-use super::shared::{augment_event, augmented_roster_group, bulk_immunized, emoji, emoji_team_eof, emoji_team_eof_maybe_no_space, feed_event_consumption_contest_specific, feed_event_contained, feed_event_delivery_discarded, feed_event_door_prize, feed_event_equipped_door_prize, feed_event_party, feed_event_wither, named_greater_swap, parse_until_period_eof, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_retired, player_trained, players_election_swapped, purified, restyle, team_election_purified, training, verify_player_name, verify_team_name, Error, IResult};
+use super::shared::{augment_event, augmented_roster_group, bulk_immunized, emoji, emoji_team_eof, emoji_team_eof_maybe_no_space, feed_event_consumption_contest_specific, feed_event_contained, feed_event_delivery_discarded, feed_event_door_prize, feed_event_equipped_door_prize, feed_event_party, feed_event_wither, named_greater_swap, parse_until_period_eof, player_eclipsed, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_retired, player_trained, players_election_swapped, purified, restyle, team_election_purified, training, verify_player_name, verify_team_name, Error, IResult};
 use crate::enums::{PositionType, Slot};
 use crate::feed_event::{AttributeChange, GreaterAugment};
 use crate::nom_parsing::shared::{
@@ -71,8 +71,7 @@ pub fn parse_team_feed_event(event: &FeedEvent) -> ParsedTeamFeedEventText<&str>
         FeedEventType::Boon => boon().parse(event.text.as_str()),
         FeedEventType::Retirement => retirement().parse(event.text.as_str()),
         FeedEventType::Rebirth => rebirth().parse(event.text.as_str()),
-        // TODO More descriptive error message
-        FeedEventType::Modification => fail().parse(event.text.as_str()),
+        FeedEventType::Modification => modification().parse(event.text.as_str()),
     };
     match result.finish() {
         Ok(("", output)) => output,
@@ -186,7 +185,7 @@ fn augment(event: &FeedEvent) -> impl TeamFeedEventParser<'_> {
         "Augment Feed Event",
         alt((
             attribute_gain(),
-            modification(),
+            modification_augment(),
             enchantment_s1a(),
             enchantment_s1b(),
             enchantment_s2(),
@@ -833,7 +832,7 @@ fn swap_places<'output>() -> impl TeamFeedEventParser<'output> {
         .map(|(team_one, team_two)| ParsedTeamFeedEventText::SwapPlaces { team_one, team_two })
 }
 
-fn modification<'output>() -> impl TeamFeedEventParser<'output> {
+fn modification_augment<'output>() -> impl TeamFeedEventParser<'output> {
     |input| {
         if let Ok((input, team_name)) = (parse_terminated(" lost the ")).parse(input) {
             let (_, team_name) = verify_team_name(team_name)?;
@@ -1034,6 +1033,17 @@ fn rebirth<'output>() -> impl TeamFeedEventParser<'output> {
                 .map(|(player_name, new_purpose)| ParsedTeamFeedEventText::PlayerRebornWithNewPurpose { player_name, new_purpose }),
             player_reborn_with_lesser_durability
                 .map(|(player_name, durability)| ParsedTeamFeedEventText::PlayerRebornWithLesserDurability { player_name, durability }),
+            fail(),
+        )),
+    )
+}
+
+fn modification<'output>() -> impl TeamFeedEventParser<'output> {
+    context(
+        "Modification Feed Event",
+        alt((
+            player_eclipsed
+                .map(|player| ParsedTeamFeedEventText::PlayerEclipsed { player }),
             fail(),
         )),
     )

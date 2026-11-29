@@ -632,6 +632,12 @@ pub(super) fn emoji(input: &str) -> IResult<'_, &str, &str> {
     .parse(input)
 }
 
+pub(super) fn emoji_player_eof(input: &str) -> IResult<'_, &str, EmojiPlayer<&str>> {
+    separated_pair(emoji, tag(" "), verify_player_name)
+        .map(|(emoji, name)| EmojiPlayer { emoji, name })
+        .parse(input)
+}
+
 pub(super) fn emoji_team_eof(input: &str) -> IResult<'_, &str, EmojiTeam<&str>> {
     separated_pair(emoji, tag(" "), verify_team_name)
         .map(|(emoji, name)| EmojiTeam { emoji, name })
@@ -2028,6 +2034,12 @@ pub(super) fn named_greater_swap(
 
         Ok((input, [player_name_1, player_name_2]))
     }
+}
+
+pub(super) fn player_eclipsed(input: &str) -> IResult<'_, &str, EmojiPlayer<&str>> {
+    let (input, player_emoji_name) = parse_terminated(" was ⚫ Eclipsed!").parse(input)?;
+    let (_, player) = emoji_player_eof.parse(player_emoji_name)?;
+    Ok((input, player))
 }
 
 #[cfg(test)]
