@@ -616,6 +616,8 @@ fn election(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
                 .map(|player_names| ParsedPlayerFeedEventText::DefensiveShift { player_names }),
             named_greater_swap("Going Home")
                 .map(|player_names| ParsedPlayerFeedEventText::GoingHome { player_names }),
+            named_greater_swap("Close Call")
+                .map(|player_names| ParsedPlayerFeedEventText::CloseCall { player_names }),
         )),
     )
 }
