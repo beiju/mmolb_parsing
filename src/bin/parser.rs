@@ -23,6 +23,8 @@ use strum::IntoDiscriminant;
 use tracing::{info, span::EnteredSpan, Level};
 use tracing_subscriber::{fmt::writer::MakeWriterExt, layer::SubscriberExt};
 use mmolb_parsing::feed_event::FeedEvent;
+use mmolb_parsing::player_feed::ParsedPlayerFeedEventText;
+use mmolb_parsing::team_feed::ParsedTeamFeedEventText;
 
 #[derive(Serialize, Deserialize)]
 pub struct FreeCashewResponse<T> {
@@ -823,6 +825,12 @@ fn team_event_inner(
         .map(|folder| File::create(format!("{folder}/{}.json", response.event_id)).unwrap());
 
     let parsed_text = parse_team_feed_event(&event);
+    if let ParsedTeamFeedEventText::ParseError { error, text: _ } = &parsed_text {
+        tracing::error!(
+            "Feed event parse failed: {error:?}"
+        )
+    }
+
     if tracing::enabled!(Level::WARN) {
         let unparsed = parsed_text.unparse(&event);
         if event.text != unparsed {
@@ -863,6 +871,11 @@ fn player_event_inner(
         .map(|folder| File::create(format!("{folder}/{}.json", response.event_id)).unwrap());
 
     let parsed_text = parse_player_feed_event(&event);
+    if let ParsedPlayerFeedEventText::ParseError { error, text: _ } = &parsed_text {
+        tracing::error!(
+            "Feed event parse failed: {error:?}"
+        )
+    }
     if tracing::enabled!(Level::WARN) {
         let unparsed = parsed_text.unparse(&event);
         if event.text != unparsed {
