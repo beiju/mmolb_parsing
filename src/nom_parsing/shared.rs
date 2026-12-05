@@ -1806,6 +1806,13 @@ pub(super) fn boon_recombobulated(
     Ok((input, (player_name, old_boon, new_boon)))
 }
 
+pub(super) fn player_renamed(input: &str) -> IResult<'_, &str, (&str, &str)> {
+    let (input, previous_name) = parse_terminated(" was renamed to ").parse(input)?;
+    let (input, new_name) = parse_until_period_eof.parse(input)?;
+
+    Ok((input, (previous_name, new_name)))
+}
+
 pub(super) fn player_relegated(input: &str) -> IResult<'_, &str, &str> {
     // This might be team emoji, not sure
     let (input, _) = tag("🧳 ").parse(input)?;

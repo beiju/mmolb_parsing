@@ -1,4 +1,4 @@
-use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_eclipsed, player_greater_augment_mod, player_moved, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_relegated, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
+use super::shared::{augment_event, boon_recombobulated, election_applied_level_ups, falling_star, feed_event_contained, feed_event_door_prize, feed_event_effloresce, feed_event_efflorescence_growth, feed_event_equipped_door_prize, feed_event_party, feed_event_resumed_processing, feed_event_wither, grow, lesser_boon, named_greater_swap, player_eclipsed, player_greater_augment_mod, player_moved, player_positions_swapped, player_reborn_with_lesser_durability, player_reborn_with_new_purpose, player_reflected, player_relegated, player_renamed, player_retired, player_trained, players_became_friends, players_election_swapped, purified, restyle, verify_player_name, verify_team_name, Error, IResult};
 use crate::enums::DurabilityType;
 use crate::feed_event::PlayerGreaterAugment;
 use crate::{
@@ -183,6 +183,12 @@ fn augment<'output>(event: &'output FeedEvent) -> impl PlayerFeedEventParser<'ou
                     player_name,
                     old_mod,
                     new_mod,
+                }
+            }),
+            player_renamed.map(|(previous_name, new_name)| {
+                ParsedPlayerFeedEventText::PlayerRenamed {
+                    previous_name,
+                    new_name,
                 }
             }),
             fail(),
@@ -777,4 +783,42 @@ fn modification(_event: &'_ FeedEvent) -> impl PlayerFeedEventParser<'_> {
             fail(),
         )),
     )
+}
+
+#[cfg(test)]
+mod test {
+    use crate::AddedLater;
+    use crate::enums::{Day, LinkType, SeasonStatus};
+    use crate::feed_event::Link;
+    use super::*;
+
+    #[test]
+    fn rename_works() {
+        let event = FeedEvent {
+            emoji: "🔄".to_string(),
+            season: 5,
+            day: Ok(Day::Day(269)),
+            status: Ok(SeasonStatus::Election),
+            text: "Harry Wan was renamed to Paloma Thorsen.".to_string(),
+            timestamp: "2025-09-01T20:51:09.010935+00:00".parse().unwrap(),
+            event_type: Ok(FeedEventType::Augment),
+            links: vec![Link {
+                id: "6840fb32e2d7557e153cc1c5".to_string(),
+                link_type: Ok(LinkType::Player),
+                index: None,
+                link_match: "Paloma Thorsen".to_string(),
+                extra_fields: Default::default(),
+            }],
+            _id: Err(AddedLater),
+            legacy_event_key: Err(AddedLater),
+            legacy_source: Err(AddedLater),
+            subject_id: Err(AddedLater),
+            subject_type: Err(AddedLater),
+            extra_fields: Default::default(),
+        };
+
+        let parsed = parse_player_feed_event(&event);
+
+        assert!(!matches!(parsed, ParsedPlayerFeedEventText::ParseError { .. }));
+    }
 }

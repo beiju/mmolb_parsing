@@ -136,6 +136,10 @@ pub enum ParsedPlayerFeedEventText<S> {
     PlayerGrow {
         grow: Grow<S>,
     },
+    PlayerRenamed {
+        previous_name: S,
+        new_name: S,
+    },
     GreaterAugment {
         player_name: S,
         greater_augment: PlayerGreaterAugment,
@@ -373,6 +377,9 @@ impl<S: Display> ParsedPlayerFeedEventText<S> {
             }
             ParsedPlayerFeedEventText::PlayerGrow { grow } => {
                 format!("{grow}")
+            }
+            ParsedPlayerFeedEventText::PlayerRenamed { previous_name, new_name } => {
+                format!("{previous_name} was renamed to {new_name}.")
             }
             ParsedPlayerFeedEventText::GreaterAugment { player_name, greater_augment } => {
                 match greater_augment {
