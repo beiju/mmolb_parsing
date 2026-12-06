@@ -448,6 +448,8 @@ fn election<'output>() -> impl TeamFeedEventParser<'output> {
                 .map(|player_names| ParsedTeamFeedEventText::DefensiveShift { player_names }),
             named_greater_swap("Going Home")
                 .map(|player_names| ParsedTeamFeedEventText::GoingHome { player_names }),
+            named_greater_swap("Close Call")
+                .map(|player_names| ParsedTeamFeedEventText::CloseCall { player_names }),
         )),
     )
 }
