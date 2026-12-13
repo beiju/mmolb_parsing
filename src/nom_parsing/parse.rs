@@ -468,7 +468,7 @@ fn weather_prosperity<'parse, 'output: 'parse>(
         "Weather Prosperity",
         all_consuming(alt((
             variations,
-            end_game_tokens_inner.map(
+            end_game_tokens_s13.map(
                 |(winning_team, winning_team_income, losing_team, losing_team_income)| {
                     ParsedEventMessage::WeatherProsperityS13 {
                         winning_team,
@@ -2114,7 +2114,7 @@ fn weather_noisy<'parse, 'output: 'parse>(
     context("Weather Noisy", f)
 }
 
-fn end_game_tokens_inner(
+fn end_game_tokens_s13(
     input: &str,
 ) -> IResult<'_, &str, (EmojiTeam<&str>, u32, EmojiTeam<&str>, u32)> {
     let (input, winning_emoji_team) = parse_terminated(" earned ").parse(input)?;
@@ -2138,23 +2138,60 @@ fn end_game_tokens_inner(
     ))
 }
 
+fn end_game_tokens_s18(
+    input: &str,
+) -> IResult<'_, &str, (EmojiTeam<&str>, u32, u32, EmojiTeam<&str>, u32, u32)> {
+    let (input, winning_emoji_team) = parse_terminated(" earned ").parse(input)?;
+    let (_, winning_team) = emoji_team_eof(winning_emoji_team)?;
+    let (input, winning_team_income) = u32.parse(input)?;
+    let (input, _) = tag(" Tokens for ").parse(input)?;
+    let (input, winning_team_runs) = u32.parse(input)?;
+    let (input, _) = tag(" Runs.<br>").parse(input)?;
+
+    let (input, losing_emoji_team) = parse_terminated(" earned ").parse(input)?;
+    let (_, losing_team) = emoji_team_eof(losing_emoji_team)?;
+    let (input, losing_team_income) = u32.parse(input)?;
+    let (input, _) = tag(" Tokens for ").parse(input)?;
+    let (input, losing_team_runs) = u32.parse(input)?;
+    let (input, _) = tag(" Runs.").parse(input)?;
+
+    Ok((
+        input,
+        (
+            winning_team,
+            winning_team_income,
+            winning_team_runs,
+            losing_team,
+            losing_team_income,
+            losing_team_runs,
+        ),
+    ))
+}
+
 fn end_game_tokens<'parse, 'output: 'parse>(
 ) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
-    context("End game tokens", |input| {
-        let (input, (winning_team, winning_team_income, losing_team, losing_team_income)) =
-            end_game_tokens_inner.parse(input)?;
-
-        Ok((
-            input,
+    context("End game tokens", alt((
+        end_game_tokens_s13.map(|(winning_team, winning_team_income, losing_team, losing_team_income)| {
             ParsedEventMessage::EndGameIncome {
                 winning_team,
                 winning_team_income,
                 losing_team,
                 losing_team_income,
-            },
-        ))
-    })
+            }
+        }),
+        end_game_tokens_s18.map(|(winning_team, winning_team_income, winning_team_runs, losing_team, losing_team_income, losing_team_runs)| {
+            ParsedEventMessage::EndGameIncomeFromRuns {
+                winning_team,
+                winning_team_income,
+                winning_team_runs,
+                losing_team,
+                losing_team_income,
+                losing_team_runs,
+            }
+        }),
+    )))
 }
+
 fn weather_pollen<'parse, 'output: 'parse>(
 ) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
     let f = |input| {

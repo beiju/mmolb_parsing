@@ -403,6 +403,16 @@ pub enum ParsedEventMessage<S> {
     SolarEclipsePlayerEclipsed {
         player: EmojiPlayer<S>,
     },
+
+    // Season 18
+    EndGameIncomeFromRuns {
+        winning_team: EmojiTeam<S>,
+        winning_team_income: u32,
+        winning_team_runs: u32,
+        losing_team: EmojiTeam<S>,
+        losing_team_income: u32,
+        losing_team_runs: u32,
+    },
 }
 
 impl<S> ParsedEventMessage<S> {
@@ -462,6 +472,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -521,6 +532,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -580,6 +592,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -639,6 +652,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -698,6 +712,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -757,6 +772,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -816,6 +832,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -875,6 +892,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 
@@ -934,6 +952,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
+            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
         }
     }
 }
@@ -1931,6 +1950,16 @@ impl<S: Display> ParsedEventMessage<S> {
             }
             Self::SolarEclipsePlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
+            }
+            Self::EndGameIncomeFromRuns {
+                winning_team,
+                winning_team_income,
+                winning_team_runs,
+                losing_team,
+                losing_team_income,
+                losing_team_runs,
+            } => {
+                format!("{winning_team} earned {winning_team_income} Tokens for {winning_team_runs} Runs.<br>{losing_team} earned {losing_team_income} Tokens for {losing_team_runs} Runs.")
             }
         }
     }
