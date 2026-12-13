@@ -32,20 +32,13 @@ use crate::{
     },
     parsed_event::{EmojiPlayer, WeatherConsumptionEvents},
 };
-use nom::{
-    branch::alt,
-    bytes::complete::{tag, take_until},
-    character::complete::{digit1, u16, u8},
-    combinator::{all_consuming, cut, fail, opt, rest, value, verify},
-    error::{context, ParseError},
-    multi::{many0, many1, separated_list1},
-    sequence::{delimited, preceded, separated_pair, terminated},
-    Finish, Parser,
-};
+use nom::{branch::alt, bytes::complete::{tag, take_until}, character::complete::{digit1, u16, u8}, combinator::{all_consuming, cut, fail, opt, rest, value, verify}, error::{context, ParseError}, multi::{many0, many1, separated_list1}, sequence::{delimited, preceded, separated_pair, terminated}, Finish, Parser};
 use nom::{bytes::complete::take_till, character::complete::u32, error::ErrorKind};
 use nom::{character::complete::space0, sequence::pair};
 use phf::phf_map;
 use std::str::FromStr;
+use nom::bytes::take_while;
+use nom::combinator::map_res;
 
 const OVERRIDES: phf::Map<&'static str, phf::Map<u16, ParsedEventMessage<&'static str>>> =
     phf_map!();
@@ -2196,12 +2189,19 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource>
     )).parse(input)
 }
 
+fn u32_separated(input: &str) -> IResult<'_, &str, u32> {
+    map_res(
+        take_while(|c: char| c.is_numeric() || c == ','),
+        |s: &str| s.replace(',', "").parse::<u32>(),
+    ).parse(input)
+}
+
 fn end_game_tokens_s18(
     input: &str,
 ) -> IResult<'_, &str, EndGameIncome<&str>> {
     let (input, emoji_team) = parse_terminated(" earned ").parse(input)?;
     let (_, team) = emoji_team_eof(emoji_team)?;
-    let (input, tokens) = u32.parse(input)?;
+    let (input, tokens) = u32_separated.parse(input)?;
     let (input, _) = tag(" Tokens for ").parse(input)?;
     let (input, amount) = u32.parse(input)?;
     let (input, source) = end_game_tokens_source.parse(input)?;

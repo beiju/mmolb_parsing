@@ -8,7 +8,7 @@ use std::{
 };
 use strum::{Display, EnumDiscriminants, EnumString, IntoStaticStr};
 use thiserror::Error;
-
+use thousands::Separable;
 use crate::{
     enums::{
         Attribute, Base, BaseNameVariant, BatterStat, Distance, EventType, FairBallDestination,
@@ -2002,7 +2002,7 @@ impl<S: Display> ParsedEventMessage<S> {
 
                     let source = if income.amount == 1 { income.source.singular() } else { income.source.plural() };
 
-                    write!(result, "{} earned {} Tokens for {} {source}.", income.team, income.tokens, income.amount).unwrap();
+                    write!(result, "{} earned {} Tokens for {} {source}.", income.team, income.tokens.separate_with_commas(), income.amount).unwrap();
                 }
                 result
             }
