@@ -1988,7 +1988,10 @@ impl<S: Display> ParsedEventMessage<S> {
                         write!(result, "<br>").unwrap();
                     }
 
-                    write!(result, "{} earned {} Tokens for {}", income.team, income.tokens, income.source).unwrap();
+                    // Lazy pluralization
+                    let s = if income.amount == 1 { "" } else { "s" };
+
+                    write!(result, "{} earned {} Tokens for {} {}{s}.", income.team, income.tokens, income.amount, income.source).unwrap();
                 }
                 result
             }
@@ -3355,6 +3358,13 @@ pub enum WeatherConsumptionEvents<S> {
         pitching_team_tokens: u32,
         pitching_team_prize: Item<S>,
     },
+    // Added after the token reward message was moved to the end of the game
+    EndContestSimple {
+        winning_score: u32,
+        food_emoji: Option<S>,
+        food: FoodName,
+        winning_player: EmojiPlayer<S>,
+    },
 }
 
 impl<S: Display> WeatherConsumptionEvents<S> {
@@ -3419,6 +3429,19 @@ impl<S: Display> WeatherConsumptionEvents<S> {
                     food.to_string()
                 };
                 format!("The Consumption Contest ends in a tie at {final_score} {food} Consumed!<br>{batting_team} receives 🪙 {batting_team_tokens} and a {batting_team_prize}.<br>{pitching_team} receives 🪙 {pitching_team_tokens} and a {pitching_team_prize}.")
+            }
+            WeatherConsumptionEvents::EndContestSimple {
+                winning_score,
+                food_emoji,
+                food,
+                winning_player,
+            } => {
+                let food = if let Some(emoji) = food_emoji {
+                    format!("{emoji} {food}")
+                } else {
+                    food.to_string()
+                };
+                format!("{winning_player} wins the Consumption Contest with {winning_score} {food} Consumed!")
             }
         }
     }
@@ -3497,6 +3520,14 @@ impl<S: AsRef<str>> WeatherConsumptionEvents<S> {
                 pitching_team_tokens: *pitching_team_tokens,
                 pitching_team_prize: pitching_team_prize.to_ref(),
             },
+            WeatherConsumptionEvents::EndContestSimple {
+                winning_score, food_emoji, food, winning_player
+            } => WeatherConsumptionEvents::EndContestSimple {
+                winning_score: *winning_score,
+                food_emoji: food_emoji.as_ref().map(|s| s.as_ref()),
+                food: *food,
+                winning_player: winning_player.as_ref(),
+            }
         }
     }
 }
@@ -3545,15 +3576,17 @@ impl Display for GrowAttributeChange {
 #[strum_discriminants(derive(Display))]
 #[serde(tag = "income_type")]
 pub enum EndGameIncomeSource {
-    Runs(u32),
+    Runs,
     WitherEruption,
+    ConsumptionContest,
 }
 
 impl Display for EndGameIncomeSource {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
-            EndGameIncomeSource::Runs(num_runs) => write!(f, "{} Runs.", num_runs),
-            EndGameIncomeSource::WitherEruption => write!(f, "1 Wither eruption.")
+            EndGameIncomeSource::Runs => write!(f, "Run"),
+            EndGameIncomeSource::WitherEruption => write!(f, "Wither eruption"),
+            EndGameIncomeSource::ConsumptionContest => write!(f, "Consumption Contest"),
         }
     }
 }
@@ -3562,6 +3595,7 @@ impl Display for EndGameIncomeSource {
 pub struct EndGameIncome<S> {
     pub team: EmojiTeam<S>,
     pub tokens: u32,
+    pub amount: u32,
     pub source: EndGameIncomeSource,
 }
 

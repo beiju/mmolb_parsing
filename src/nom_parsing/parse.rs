@@ -1875,6 +1875,7 @@ fn weather_consumption<'parse, 'output: 'parse>(
             weather_consumption_consumes(parsing_context),
             weather_consumption_end_contest(),
             weather_consumption_end_contest_tie(),
+            weather_consumption_end_contest_simple(),
         ))
         .parse(input)?;
 
@@ -2073,6 +2074,30 @@ fn weather_consumption_end_contest_tie<'parse, 'output: 'parse>(
     }
 }
 
+fn weather_consumption_end_contest_simple<'parse, 'output: 'parse>(
+) -> impl MyParser<'output, WeatherConsumptionEvents<&'output str>> + 'parse {
+    |input| {
+        let (input, winning_player) = parse_terminated(" wins the Consumption Contest with ")
+            .and_then(separated_pair(emoji, tag(" "), verify_player_name))
+            .map(|(emoji, name)| EmojiPlayer { emoji, name })
+            .parse(input)?;
+        let (input, winning_score) = u32(input)?;
+        let (input, _) = tag(" ").parse(input)?;
+        let (input, food_emoji) = opt(terminated(emoji, tag(" "))).parse(input)?;
+        let (input, food) = FoodName::parse(input)?;
+        let (input, _) = tag(" Consumed!").parse(input)?;
+        Ok((
+            input,
+            WeatherConsumptionEvents::EndContestSimple {
+                winning_score,
+                food,
+                food_emoji,
+                winning_player,
+            },
+        ))
+    }
+}
+
 fn weather_simulacrum<'parse, 'output: 'parse>(
 ) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
     let f = |input| {
@@ -2157,8 +2182,12 @@ fn end_game_tokens_s13(
 
 fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource> {
     alt((
-        terminated(u32, tag(" Runs.")).map(EndGameIncomeSource::Runs),
-        tag("1 Wither eruption.").map(|_| EndGameIncomeSource::WitherEruption)
+        tag(" Run.").map(|_| EndGameIncomeSource::Runs),
+        tag(" Runs.").map(|_| EndGameIncomeSource::Runs),
+        tag(" Wither eruption.").map(|_| EndGameIncomeSource::WitherEruption),
+        tag(" Wither eruptions.").map(|_| EndGameIncomeSource::WitherEruption),
+        tag(" Consumption Contest.").map(|_| EndGameIncomeSource::ConsumptionContest),
+        tag(" Consumption Contests.").map(|_| EndGameIncomeSource::ConsumptionContest),
     )).parse(input)
 }
 
@@ -2169,6 +2198,7 @@ fn end_game_tokens_s18(
     let (_, team) = emoji_team_eof(emoji_team)?;
     let (input, tokens) = u32.parse(input)?;
     let (input, _) = tag(" Tokens for ").parse(input)?;
+    let (input, amount) = u32.parse(input)?;
     let (input, source) = end_game_tokens_source.parse(input)?;
 
     Ok((
@@ -2176,6 +2206,7 @@ fn end_game_tokens_s18(
         EndGameIncome {
             team,
             tokens,
+            amount,
             source,
         },
     ))
