@@ -1,3 +1,4 @@
+use std::fmt::Formatter;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -410,14 +411,7 @@ pub enum ParsedEventMessage<S> {
     },
 
     // Season 18
-    EndGameIncomeFromRuns {
-        winning_team: EmojiTeam<S>,
-        winning_team_income: u32,
-        winning_team_runs: u32,
-        losing_team: EmojiTeam<S>,
-        losing_team_income: u32,
-        losing_team_runs: u32,
-    },
+    EndGameIncomeFromRuns(Vec<EndGameIncome<S>>),
 }
 
 impl<S> ParsedEventMessage<S> {
@@ -1971,15 +1965,16 @@ impl<S: Display> ParsedEventMessage<S> {
             Self::SolarEclipsePlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
             }
-            Self::EndGameIncomeFromRuns {
-                winning_team,
-                winning_team_income,
-                winning_team_runs,
-                losing_team,
-                losing_team_income,
-                losing_team_runs,
-            } => {
-                format!("{winning_team} earned {winning_team_income} Tokens for {winning_team_runs} Runs.<br>{losing_team} earned {losing_team_income} Tokens for {losing_team_runs} Runs.")
+            Self::EndGameIncomeFromRuns(incomes) => {
+                let mut result = String::new();
+                for income in incomes {
+                    if !result.is_empty() {
+                        write!(result, "<br>").unwrap();
+                    }
+
+                    write!(result, "{} earned {} Tokens for {}", income.team, income.tokens, income.source).unwrap();
+                }
+                result
             }
         }
     }
@@ -3528,6 +3523,30 @@ impl Display for GrowAttributeChange {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:+} {}", self.amount, self.attribute)
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, EnumDiscriminants)]
+#[strum_discriminants(derive(Display))]
+#[serde(tag = "income_type")]
+pub enum EndGameIncomeSource {
+    Runs(u32),
+    WitherEruption,
+}
+
+impl Display for EndGameIncomeSource {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            EndGameIncomeSource::Runs(num_runs) => write!(f, "{} Runs.", num_runs),
+            EndGameIncomeSource::WitherEruption => write!(f, "1 Wither eruption.")
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct EndGameIncome<S> {
+    pub team: EmojiTeam<S>,
+    pub tokens: u32,
+    pub source: EndGameIncomeSource,
 }
 
 #[cfg(test)]

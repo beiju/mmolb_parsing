@@ -8,10 +8,7 @@ use super::{
     ParsingContext,
 };
 use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, temporary_corruption, verify_player_name, verify_team_name, wither, wither_eruption, Error, IResult};
-use crate::parsed_event::{
-    AugmentedWeather, BasicPitcherSwap, ContainResult, PartyDurabilityLoss, PlacedPlayer,
-    WitherResult,
-};
+use crate::parsed_event::{AugmentedWeather, BasicPitcherSwap, ContainResult, EndGameIncome, EndGameIncomeSource, PartyDurabilityLoss, PlacedPlayer, WitherResult};
 use crate::{enums::Place, nom_parsing::shared::try_all_consuming_splits_char};
 use crate::{enums::PollenCount, nom_parsing::shared::try_all_consuming_splits_str};
 use crate::{
@@ -2148,33 +2145,29 @@ fn end_game_tokens_s13(
     ))
 }
 
+fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource> {
+    alt((
+        terminated(u32, tag(" Runs.")).map(EndGameIncomeSource::Runs),
+        tag("1 Wither eruption.").map(|_| EndGameIncomeSource::WitherEruption)
+    )).parse(input)
+}
+
 fn end_game_tokens_s18(
     input: &str,
-) -> IResult<'_, &str, (EmojiTeam<&str>, u32, u32, EmojiTeam<&str>, u32, u32)> {
-    let (input, winning_emoji_team) = parse_terminated(" earned ").parse(input)?;
-    let (_, winning_team) = emoji_team_eof(winning_emoji_team)?;
-    let (input, winning_team_income) = u32.parse(input)?;
+) -> IResult<'_, &str, EndGameIncome<&str>> {
+    let (input, emoji_team) = parse_terminated(" earned ").parse(input)?;
+    let (_, team) = emoji_team_eof(emoji_team)?;
+    let (input, tokens) = u32.parse(input)?;
     let (input, _) = tag(" Tokens for ").parse(input)?;
-    let (input, winning_team_runs) = u32.parse(input)?;
-    let (input, _) = tag(" Runs.<br>").parse(input)?;
-
-    let (input, losing_emoji_team) = parse_terminated(" earned ").parse(input)?;
-    let (_, losing_team) = emoji_team_eof(losing_emoji_team)?;
-    let (input, losing_team_income) = u32.parse(input)?;
-    let (input, _) = tag(" Tokens for ").parse(input)?;
-    let (input, losing_team_runs) = u32.parse(input)?;
-    let (input, _) = tag(" Runs.").parse(input)?;
+    let (input, source) = end_game_tokens_source.parse(input)?;
 
     Ok((
         input,
-        (
-            winning_team,
-            winning_team_income,
-            winning_team_runs,
-            losing_team,
-            losing_team_income,
-            losing_team_runs,
-        ),
+        EndGameIncome {
+            team,
+            tokens,
+            source,
+        },
     ))
 }
 
@@ -2189,16 +2182,7 @@ fn end_game_tokens<'parse, 'output: 'parse>(
                 losing_team_income,
             }
         }),
-        end_game_tokens_s18.map(|(winning_team, winning_team_income, winning_team_runs, losing_team, losing_team_income, losing_team_runs)| {
-            ParsedEventMessage::EndGameIncomeFromRuns {
-                winning_team,
-                winning_team_income,
-                winning_team_runs,
-                losing_team,
-                losing_team_income,
-                losing_team_runs,
-            }
-        }),
+        separated_list1(tag("<br>"), end_game_tokens_s18).map(ParsedEventMessage::EndGameIncomeFromRuns),
     )))
 }
 
