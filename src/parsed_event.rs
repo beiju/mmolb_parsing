@@ -6,6 +6,7 @@ use std::{
     iter::once,
     str::FromStr,
 };
+use std::fmt::Formatter;
 use strum::{Display, EnumDiscriminants, EnumString, IntoStaticStr};
 use thiserror::Error;
 use thousands::Separable;
@@ -414,7 +415,7 @@ pub enum ParsedEventMessage<S> {
     },
 
     // Season 18
-    EndGameIncomeFromRuns(Vec<EndGameIncome<S>>),
+    SourcedEndGameIncome(Vec<EndGameIncome<S>>),
     // I might parse specific laws later, haven't decided yet
     JudgmentLaw {
         law: S,
@@ -478,7 +479,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -539,7 +540,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -600,7 +601,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -661,7 +662,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -722,7 +723,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -783,7 +784,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -844,7 +845,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -905,7 +906,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -966,7 +967,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipseLooms => None,
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
-            ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::SourcedEndGameIncome { .. } => None,
             ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
@@ -1993,16 +1994,13 @@ impl<S: Display> ParsedEventMessage<S> {
             Self::SolarEclipsePlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
             }
-            Self::EndGameIncomeFromRuns(incomes) => {
+            Self::SourcedEndGameIncome(incomes) => {
                 let mut result = String::new();
                 for income in incomes {
                     if !result.is_empty() {
                         write!(result, "<br>").unwrap();
                     }
-
-                    let source = if income.amount == 1 { income.source.singular() } else { income.source.plural() };
-
-                    write!(result, "{} earned {} Tokens for {} {source}.", income.team, income.tokens.separate_with_commas(), income.amount).unwrap();
+                    write!(result, "{}", income).unwrap();
                 }
                 result
             }
@@ -3624,6 +3622,14 @@ pub struct EndGameIncome<S> {
     pub tokens: u32,
     pub amount: u32,
     pub source: EndGameIncomeSource,
+}
+
+impl<S: Display> Display for EndGameIncome<S> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        let source = if self.amount == 1 { self.source.singular() } else { self.source.plural() };
+
+        write!(f, "{} earned {} Tokens for {} {source}.", self.team, self.tokens.separate_with_commas(), self.amount)
+    }
 }
 
 #[cfg(test)]

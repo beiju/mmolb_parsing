@@ -2196,7 +2196,7 @@ fn u32_separated(input: &str) -> IResult<'_, &str, u32> {
     ).parse(input)
 }
 
-fn end_game_tokens_s18(
+pub fn end_game_tokens_s18(
     input: &str,
 ) -> IResult<'_, &str, EndGameIncome<&str>> {
     let (input, emoji_team) = parse_terminated(" earned ").parse(input)?;
@@ -2229,7 +2229,7 @@ fn end_game_tokens<'parse, 'output: 'parse>(
                 losing_team_income,
             }
         }),
-        separated_list1(tag("<br>"), end_game_tokens_s18).map(ParsedEventMessage::EndGameIncomeFromRuns),
+        separated_list1(tag("<br>"), end_game_tokens_s18).map(ParsedEventMessage::SourcedEndGameIncome),
     )))
 }
 

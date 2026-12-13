@@ -6,7 +6,7 @@ use serde_with::serde_as;
 
 use crate::enums::{BenchSlot, PositionType, Slot, WithNumberSign};
 use crate::feed_event::{AttributeChange, GreaterAugment};
-use crate::parsed_event::{EmojiPlayer, EmojiTeam, GrowAttributeChange, Item};
+use crate::parsed_event::{EmojiPlayer, EmojiTeam, EndGameIncome, GrowAttributeChange, Item};
 use crate::{
     enums::{Attribute, FeedEventType, ModificationType},
     feed_event::{
@@ -302,6 +302,7 @@ pub enum ParsedTeamFeedEventText<S> {
     PlayerEclipsed {
         player: EmojiPlayer<S>,
     },
+    SourcedEndGameIncome(EndGameIncome<S>),
 }
 
 impl<S: Display> ParsedTeamFeedEventText<S> {
@@ -606,6 +607,9 @@ impl<S: Display> ParsedTeamFeedEventText<S> {
             }
             ParsedTeamFeedEventText::PlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
+            }
+            ParsedTeamFeedEventText::SourcedEndGameIncome(income) => {
+                format!("{income}")
             }
         }
     }
