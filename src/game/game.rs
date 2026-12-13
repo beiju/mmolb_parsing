@@ -67,7 +67,7 @@ pub struct Game {
         skip_serializing_if = "Result::is_err"
     )]
     #[serde_as(as = "SometimesMissingHelper<_>")]
-    pub ballpark_relics: AddedLaterResult<Vec<()>>, // TODO: What type goes in here?
+    pub ballpark_relics: AddedLaterResult<Vec<String>>,
 
     /// TeamID -> PlayerID -> Stat -> Value
     #[serde_as(as = "HashMap<_, HashMap<_, HashMap<MaybeRecognizedHelper<_>, _>>>")]
@@ -253,6 +253,12 @@ pub struct Game {
     #[serde_as(as = "SometimesMissingHelper<_>")]
     /// team id -> human-friendly runs display -> runs object
     pub token_earnings: AddedLaterResult<HashMap<String, HashMap<String, serde_json::Value>>>,  // TODO
+    #[serde(
+        default = "SometimesMissingHelper::default_result",
+        skip_serializing_if = "Result::is_err"
+    )]
+    #[serde_as(as = "SometimesMissingHelper<_>")]
+    pub judgment_law: AddedLaterResult<String>,
 
     #[serde(flatten, deserialize_with = "extra_fields_deserialize")]
     pub extra_fields: serde_json::Map<String, serde_json::Value>,

@@ -124,6 +124,7 @@ pub fn parse_event<'parse, 'output: 'parse>(
         EventType::WeatherPollen => weather_pollen().parse(&event.message),
         EventType::WeatherSolarEclipseCountdown => weather_solar_eclipse_countdown().parse(&event.message),
         EventType::WeatherSolarEclipse => weather_solar_eclipse(parsing_context).parse(&event.message),
+        EventType::WeatherJudgment => weather_judgment().parse(&event.message),
     }
     .finish()
     .map(|(_, o)| o)
@@ -2181,13 +2182,17 @@ fn end_game_tokens_s13(
 }
 
 fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource> {
+    // Each plural must be before the corresponding singular
     alt((
-        tag(" Run.").map(|_| EndGameIncomeSource::Runs),
-        tag(" Runs.").map(|_| EndGameIncomeSource::Runs),
-        tag(" Wither eruption.").map(|_| EndGameIncomeSource::WitherEruption),
-        tag(" Wither eruptions.").map(|_| EndGameIncomeSource::WitherEruption),
-        tag(" Consumption Contest.").map(|_| EndGameIncomeSource::ConsumptionContest),
-        tag(" Consumption Contests.").map(|_| EndGameIncomeSource::ConsumptionContest),
+        // "Run(s) under the Law" must be before "Run(s)"
+        preceded(tag(" Runs under the Law in inning "), u32).map(|inning| EndGameIncomeSource::RunsUnderTheLaw { inning }),
+        preceded(tag(" Run under the Law in inning "), u32).map(|inning| EndGameIncomeSource::RunsUnderTheLaw { inning }),
+        tag(" Runs").map(|_| EndGameIncomeSource::Runs),
+        tag(" Run").map(|_| EndGameIncomeSource::Runs),
+        tag(" Wither eruptions").map(|_| EndGameIncomeSource::WitherEruption),
+        tag(" Wither eruption").map(|_| EndGameIncomeSource::WitherEruption),
+        tag(" Consumption Contests").map(|_| EndGameIncomeSource::ConsumptionContest),
+        tag(" Consumption Contest").map(|_| EndGameIncomeSource::ConsumptionContest),
     )).parse(input)
 }
 
@@ -2200,6 +2205,7 @@ fn end_game_tokens_s18(
     let (input, _) = tag(" Tokens for ").parse(input)?;
     let (input, amount) = u32.parse(input)?;
     let (input, source) = end_game_tokens_source.parse(input)?;
+    let (input, _) = tag(".").parse(input)?;
 
     Ok((
         input,
@@ -2298,6 +2304,17 @@ fn weather_solar_eclipse<'parse, 'output: 'parse>(
     };
 
     context("Weather SolarEclipse", alt((loom, look, eclipsed)))
+}
+
+fn weather_judgment<'parse, 'output: 'parse>(
+) -> impl MyParser<'output, ParsedEventMessage<&'output str>> + 'parse {
+    context("Weather Judgment", |input| {
+        let (input, _) = tag("ROBO-UMP: \"LAW: ").parse(input)?;
+        let (input, law) = parse_terminated(".\"").parse(input)?;
+        Ok((input, ParsedEventMessage::JudgmentLaw {
+            law,
+        }))
+    })
 }
 
 #[cfg(test)]

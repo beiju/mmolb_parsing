@@ -1,4 +1,3 @@
-use std::fmt::Formatter;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -416,6 +415,10 @@ pub enum ParsedEventMessage<S> {
 
     // Season 18
     EndGameIncomeFromRuns(Vec<EndGameIncome<S>>),
+    // I might parse specific laws later, haven't decided yet
+    JudgmentLaw {
+        law: S,
+    }
 }
 
 impl<S> ParsedEventMessage<S> {
@@ -476,6 +479,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -536,6 +540,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -596,6 +601,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -656,6 +662,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -716,6 +723,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -776,6 +784,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -836,6 +845,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -896,6 +906,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 
@@ -956,6 +967,7 @@ impl<S> ParsedEventMessage<S> {
             ParsedEventMessage::SolarEclipsePlayerLooked { .. } => None,
             ParsedEventMessage::SolarEclipsePlayerEclipsed { .. } => None,
             ParsedEventMessage::EndGameIncomeFromRuns { .. } => None,
+            ParsedEventMessage::JudgmentLaw { .. } => None,
         }
     }
 }
@@ -1988,12 +2000,14 @@ impl<S: Display> ParsedEventMessage<S> {
                         write!(result, "<br>").unwrap();
                     }
 
-                    // Lazy pluralization
-                    let s = if income.amount == 1 { "" } else { "s" };
+                    let source = if income.amount == 1 { income.source.singular() } else { income.source.plural() };
 
-                    write!(result, "{} earned {} Tokens for {} {}{s}.", income.team, income.tokens, income.amount, income.source).unwrap();
+                    write!(result, "{} earned {} Tokens for {} {source}.", income.team, income.tokens, income.amount).unwrap();
                 }
                 result
+            }
+            Self::JudgmentLaw { law } => {
+                format!("ROBO-UMP: \"LAW: {law}.\"")
             }
         }
     }
@@ -3579,14 +3593,27 @@ pub enum EndGameIncomeSource {
     Runs,
     WitherEruption,
     ConsumptionContest,
+    RunsUnderTheLaw {
+        inning: u32,
+    }
 }
 
-impl Display for EndGameIncomeSource {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+impl EndGameIncomeSource {
+    fn singular(&self) -> String {
         match self {
-            EndGameIncomeSource::Runs => write!(f, "Run"),
-            EndGameIncomeSource::WitherEruption => write!(f, "Wither eruption"),
-            EndGameIncomeSource::ConsumptionContest => write!(f, "Consumption Contest"),
+            EndGameIncomeSource::Runs => "Run".to_string(),
+            EndGameIncomeSource::WitherEruption => "Wither eruption".to_string(),
+            EndGameIncomeSource::ConsumptionContest => "Consumption Contest".to_string(),
+            EndGameIncomeSource::RunsUnderTheLaw { inning } => format!("Run under the Law in inning {inning}"),
+        }
+    }
+
+    fn plural(&self) -> String {
+        match self {
+            EndGameIncomeSource::Runs => "Runs".to_string(),
+            EndGameIncomeSource::WitherEruption => "Wither eruptions".to_string(),
+            EndGameIncomeSource::ConsumptionContest => "Consumption Contests".to_string(),
+            EndGameIncomeSource::RunsUnderTheLaw { inning } => format!("Runs under the Law in inning {inning}"),
         }
     }
 }
