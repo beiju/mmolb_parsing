@@ -2049,6 +2049,13 @@ pub(super) fn player_eclipsed(input: &str) -> IResult<'_, &str, EmojiPlayer<&str
     Ok((input, player))
 }
 
+pub(super) fn temporary_corruption(input: &str) -> IResult<'_, &str, &str> {
+    let (input, _) = tag("<br>").parse(input)?;
+    let (input, player_name) = parse_terminated(" was Corrupted by the 🥀 Wither.").parse(input)?;
+
+    Ok((input, player_name))
+}
+
 #[cfg(test)]
 mod test {
     use crate::{

@@ -7,7 +7,7 @@ use super::{
     },
     ParsingContext,
 };
-use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, verify_player_name, verify_team_name, wither, Error, IResult};
+use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, temporary_corruption, verify_player_name, verify_team_name, wither, Error, IResult};
 use crate::parsed_event::{
     AugmentedWeather, BasicPitcherSwap, ContainResult, PartyDurabilityLoss, PlacedPlayer,
     WitherResult,
@@ -1106,14 +1106,15 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(preceded(tag(" "), cheer(parsing_context))))
         .and(opt(ejection(parsing_context)))
         .and(opt(wither(parsing_context)))
+        .and(opt(temporary_corruption))
         .map(
-            |(
+            |((
                 (
                     ((((assassinations, foul, (batter, strike)), steals), aurora_photos), cheer),
                     ejection,
                 ),
                 wither,
-            )| {
+            ), temporary_corruption)| {
                 ParsedEventMessage::StrikeOut {
                     foul,
                     batter,
@@ -1124,6 +1125,7 @@ fn pitch<'parse, 'output: 'parse>(
                     ejection,
                     wither,
                     assassinations,
+                    temporary_corruption,
                 }
             },
         );
@@ -1200,8 +1202,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(door_prizes)
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
+        .and(opt(temporary_corruption))
         .map(
-            |(
+            |((
                 (
                     (
                         (((((assassinations, count), steals), aurora_photos), cheer), ejection),
@@ -1210,7 +1213,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            )| ParsedEventMessage::Ball {
+            ), temporary_corruption)| ParsedEventMessage::Ball {
                 steals,
                 count,
                 cheer,
@@ -1220,6 +1223,7 @@ fn pitch<'parse, 'output: 'parse>(
                 wither,
                 efflorescence,
                 assassinations,
+                temporary_corruption,
             },
         );
 
@@ -1236,8 +1240,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(door_prizes)
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
+        .and(opt(temporary_corruption))
         .map(
-            |(
+            |((
                 (
                     (
                         (
@@ -1255,7 +1260,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            )| ParsedEventMessage::Strike {
+            ), temporary_corruption)| ParsedEventMessage::Strike {
                 strike,
                 steals,
                 count,
@@ -1267,6 +1272,7 @@ fn pitch<'parse, 'output: 'parse>(
                 efflorescence,
                 surprise_strike,
                 assassinations,
+                temporary_corruption,
             },
         );
 
@@ -1279,8 +1285,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(door_prizes)
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
+        .and(opt(temporary_corruption))
         .map(
-            |(
+            |((
                 (
                     (
                         (((((assassinations, foul), count), steals), aurora_photos), cheer),
@@ -1289,7 +1296,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            )| ParsedEventMessage::Foul {
+            ), temporary_corruption) | ParsedEventMessage::Foul {
                 foul,
                 steals,
                 count,
@@ -1299,6 +1306,7 @@ fn pitch<'parse, 'output: 'parse>(
                 wither,
                 efflorescence,
                 assassinations,
+                temporary_corruption,
             },
         );
 
