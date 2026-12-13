@@ -1087,15 +1087,17 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             ejection,
             wither,
             assassinations,
+            wither_eruption,
         } => {
             format!(
-                "scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}",
+                "scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}, wither_eruption: {}",
                 scores.len(),
                 cheer.is_some(),
                 aurora_photos.is_some(),
                 ejection.is_some(),
                 wither.is_some(),
                 assassinations.len(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::HitByPitch {
@@ -1120,14 +1122,18 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             door_prizes,
             efflorescence,
             assassinations,
+            temporary_corruption,
+            wither_eruption,
         } => {
             format!(
-                "fair_ball_type: {fair_ball_type}, destination: {destination}, cheer: {}, aurora_photos: {}, door_prizes: {}, efflorescence: {}, assassinations: {}",
+                "fair_ball_type: {fair_ball_type}, destination: {destination}, cheer: {}, aurora_photos: {}, door_prizes: {}, efflorescence: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 cheer.is_some(),
                 aurora_photos.is_some(),
                 door_prizes.len(),
                 efflorescence.len(),
                 assassinations.len(),
+                temporary_corruption.is_some(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::StrikeOut {
@@ -1141,9 +1147,10 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             wither,
             assassinations,
             temporary_corruption,
+            wither_eruption,
         } => {
             format!(
-                "foul: {}, strike: {strike}, steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}, temporary_corruption: {}",
+                "foul: {}, strike: {strike}, steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 foul.as_ref().map(FoulType::to_string).unwrap_or_else(|| "False".to_string()),
                 steals.len(),
                 cheer.is_some(),
@@ -1152,6 +1159,7 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
                 wither.is_some(),
                 assassinations.len(),
                 temporary_corruption.is_some(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::BatterToBase {

@@ -159,6 +159,7 @@ pub enum ParsedEventMessage<S> {
         ejection: Option<Ejection<S>>,
         wither: Option<WitherStruggle<S>>,
         assassinations: Vec<Assassination<S>>,
+        wither_eruption: Option<S>,
     },
     HitByPitch {
         batter: S,
@@ -180,6 +181,8 @@ pub enum ParsedEventMessage<S> {
         door_prizes: Vec<DoorPrize<S>>,
         efflorescence: Vec<Efflorescence<S>>,
         assassinations: Vec<Assassination<S>>,
+        temporary_corruption: Option<S>,
+        wither_eruption: Option<S>,
     },
     StrikeOut {
         foul: Option<FoulType>,
@@ -192,6 +195,7 @@ pub enum ParsedEventMessage<S> {
         wither: Option<WitherStruggle<S>>,
         assassinations: Vec<Assassination<S>>,
         temporary_corruption: Option<S>,
+        wither_eruption: Option<S>,
     },
 
     // Field
@@ -1334,6 +1338,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 ejection,
                 wither,
                 assassinations,
+                wither_eruption,
             } => {
                 let assassinations = assassinations
                     .iter()
@@ -1355,9 +1360,11 @@ impl<S: Display> ParsedEventMessage<S> {
                 let wither = wither
                     .as_ref()
                     .map_or_else(String::new, |wither| format!(" {}", wither));
+                let wither_eruption = wither_eruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} erupted in a shower of Tokens!"));
 
                 // Proof cheer is before ejection: https://mmolb.com/watch/6887e503f142e23550fc1254?event=369
-                format!("{assassinations}{space}Ball 4. {batter} walks.{scores_and_advances}{aurora_photos}{cheer}{ejection}{wither}")
+                format!("{assassinations}{space}Ball 4. {batter} walks.{scores_and_advances}{aurora_photos}{cheer}{ejection}{wither}{wither_eruption}")
             }
             Self::HitByPitch {
                 batter,
@@ -1405,6 +1412,8 @@ impl<S: Display> ParsedEventMessage<S> {
                 door_prizes,
                 efflorescence,
                 assassinations,
+                temporary_corruption,
+                wither_eruption,
             } => {
                 let assassinations = assassinations
                     .iter()
@@ -1429,8 +1438,12 @@ impl<S: Display> ParsedEventMessage<S> {
                     .chain(efflorescence.iter().map(|d| d.unparse()))
                     .collect::<Vec<_>>()
                     .join("<br>🌹 ");
+                let temporary_corruption = temporary_corruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} was Corrupted by the 🥀 Wither."));
+                let wither_eruption = wither_eruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} erupted in a shower of Tokens!"));
 
-                format!("{assassinations}{space}{batter} hits a {fair_ball_type} to {destination}.{aurora_photos}{cheer}{door_prizes}{efflorescence}")
+                format!("{assassinations}{space}{batter} hits a {fair_ball_type} to {destination}.{aurora_photos}{cheer}{door_prizes}{efflorescence}{temporary_corruption}{wither_eruption}")
             }
             Self::StrikeOut {
                 foul,
@@ -1443,6 +1456,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 wither,
                 assassinations,
                 temporary_corruption,
+                wither_eruption,
             } => {
                 let assassinations = assassinations
                     .iter()
@@ -1473,11 +1487,13 @@ impl<S: Display> ParsedEventMessage<S> {
                     .map_or_else(String::new, |wither| format!(" {}", wither));
                 let temporary_corruption = temporary_corruption.as_ref()
                     .map_or_else(String::new, |name| format!("<br>{name} was Corrupted by the 🥀 Wither."));
+                let wither_eruption = wither_eruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} erupted in a shower of Tokens!"));
 
                 // I do have proof that cheer is before ejection at least on this event
                 // (game 6887e4f9f142e23550fc1134 event 265)
                 let strike_out_text = strike_out_text(context.season, context.day, event_index);
-                format!("{assassinations}{space}{foul}{batter}{strike_out_text}{strike}.{steals}{aurora_photos}{cheer}{ejection}{wither}{temporary_corruption}")
+                format!("{assassinations}{space}{foul}{batter}{strike_out_text}{strike}.{steals}{aurora_photos}{cheer}{ejection}{wither}{temporary_corruption}{wither_eruption}")
             }
             Self::BatterToBase {
                 batter,

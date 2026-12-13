@@ -1065,6 +1065,8 @@ fn pitch<'parse, 'output: 'parse>(
         opt(preceded(tag(" "), cheer(parsing_context))),
         door_prizes,
         efflorescences,
+        opt(temporary_corruption),
+        opt(wither_eruption),
     )
         .map(
             |(
@@ -1074,6 +1076,8 @@ fn pitch<'parse, 'output: 'parse>(
                 cheer,
                 door_prizes,
                 efflorescence,
+                temporary_corruption,
+                wither_eruption,
             )| ParsedEventMessage::FairBall {
                 batter,
                 fair_ball_type,
@@ -1083,6 +1087,8 @@ fn pitch<'parse, 'output: 'parse>(
                 door_prizes,
                 efflorescence,
                 assassinations,
+                temporary_corruption,
+                wither_eruption,
             },
         );
 
@@ -1104,14 +1110,15 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(ejection(parsing_context)))
         .and(opt(wither(parsing_context)))
         .and(opt(temporary_corruption))
+        .and(opt(wither_eruption))
         .map(
-            |((
+            |(((
                 (
                     ((((assassinations, foul, (batter, strike)), steals), aurora_photos), cheer),
                     ejection,
                 ),
                 wither,
-            ), temporary_corruption)| {
+            ), temporary_corruption), wither_eruption)| {
                 ParsedEventMessage::StrikeOut {
                     foul,
                     batter,
@@ -1123,6 +1130,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                     assassinations,
                     temporary_corruption,
+                    wither_eruption,
                 }
             },
         );
@@ -1169,14 +1177,15 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(preceded(tag(" "), cheer(parsing_context))))
         .and(opt(ejection(parsing_context)))
         .and(opt(wither(parsing_context)))
+        .and(opt(wither_eruption))
         .map(
-            |(
+            |((
                 (
                     ((((assassinations, batter), (scores, advances)), aurora_photos), cheer),
                     ejection,
                 ),
                 wither,
-            )| {
+            ), wither_eruption)| {
                 ParsedEventMessage::Walk {
                     batter,
                     scores,
@@ -1186,6 +1195,7 @@ fn pitch<'parse, 'output: 'parse>(
                     ejection,
                     wither,
                     assassinations,
+                    wither_eruption,
                 }
             },
         );
