@@ -1010,9 +1010,10 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             efflorescence,
             assassinations,
             temporary_corruption,
+            wither_eruption,
         } => {
             format!(
-                "steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}, assassinations: {}, temporary_corruption: {}",
+                "steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 steals.len(),
                 cheer.is_some(),
                 aurora_photos.is_some(),
@@ -1022,6 +1023,7 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
                 efflorescence.len(),
                 assassinations.len(),
                 temporary_corruption.is_some(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::Strike {

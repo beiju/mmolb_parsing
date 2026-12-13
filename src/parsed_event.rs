@@ -121,6 +121,7 @@ pub enum ParsedEventMessage<S> {
         efflorescence: Vec<Efflorescence<S>>,
         assassinations: Vec<Assassination<S>>,
         temporary_corruption: Option<S>,
+        wither_eruption: Option<S>,
     },
     Strike {
         strike: StrikeType,
@@ -1189,6 +1190,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 efflorescence,
                 assassinations,
                 temporary_corruption,
+                wither_eruption,
             } => {
                 let assassinations = assassinations
                     .iter()
@@ -1223,8 +1225,10 @@ impl<S: Display> ParsedEventMessage<S> {
                     .join("<br>🌹 ");
                 let temporary_corruption = temporary_corruption.as_ref()
                     .map_or_else(String::new, |name| format!("<br>{name} was Corrupted by the 🥀 Wither."));
+                let wither_eruption = wither_eruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} erupted in a shower of Tokens!"));
 
-                format!("{assassinations}{space}Ball. {}-{}.{steals}{aurora_photos}{ejection}{cheer}{door_prizes}{wither}{efflorescence}{temporary_corruption}", count.0, count.1)
+                format!("{assassinations}{space}Ball. {}-{}.{steals}{aurora_photos}{ejection}{cheer}{door_prizes}{wither}{efflorescence}{temporary_corruption}{wither_eruption}", count.0, count.1)
             }
             Self::Strike {
                 strike,

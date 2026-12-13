@@ -2056,6 +2056,13 @@ pub(super) fn temporary_corruption(input: &str) -> IResult<'_, &str, &str> {
     Ok((input, player_name))
 }
 
+pub(super) fn wither_eruption(input: &str) -> IResult<'_, &str, &str> {
+    let (input, _) = tag("<br>").parse(input)?;
+    let (input, player_name) = parse_terminated(" erupted in a shower of Tokens!").parse(input)?;
+
+    Ok((input, player_name))
+}
+
 #[cfg(test)]
 mod test {
     use crate::{

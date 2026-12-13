@@ -7,7 +7,7 @@ use super::{
     },
     ParsingContext,
 };
-use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, temporary_corruption, verify_player_name, verify_team_name, wither, Error, IResult};
+use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, temporary_corruption, verify_player_name, verify_team_name, wither, wither_eruption, Error, IResult};
 use crate::parsed_event::{
     AugmentedWeather, BasicPitcherSwap, ContainResult, PartyDurabilityLoss, PlacedPlayer,
     WitherResult,
@@ -1203,8 +1203,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
         .and(opt(temporary_corruption))
+        .and(opt(wither_eruption))
         .map(
-            |((
+            |(((
                 (
                     (
                         (((((assassinations, count), steals), aurora_photos), cheer), ejection),
@@ -1213,7 +1214,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            ), temporary_corruption)| ParsedEventMessage::Ball {
+            ), temporary_corruption), wither_eruption)| ParsedEventMessage::Ball {
                 steals,
                 count,
                 cheer,
@@ -1224,6 +1225,7 @@ fn pitch<'parse, 'output: 'parse>(
                 efflorescence,
                 assassinations,
                 temporary_corruption,
+                wither_eruption,
             },
         );
 
