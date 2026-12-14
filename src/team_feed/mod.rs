@@ -302,7 +302,7 @@ pub enum ParsedTeamFeedEventText<S> {
     PlayerEclipsed {
         player: EmojiPlayer<S>,
     },
-    SourcedEndGameIncome(EndGameIncome<S>),
+    SourcedEndGameIncome(Vec<EndGameIncome<S>>),
 }
 
 impl<S: Display> ParsedTeamFeedEventText<S> {
@@ -609,7 +609,7 @@ impl<S: Display> ParsedTeamFeedEventText<S> {
                 format!("{player} was ⚫ Eclipsed!")
             }
             ParsedTeamFeedEventText::SourcedEndGameIncome(income) => {
-                format!("{income}")
+                income.iter().join(" ")
             }
         }
     }

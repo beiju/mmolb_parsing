@@ -2178,14 +2178,16 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource>
     // Each plural must be before the corresponding singular
     alt((
         // "Run(s) under the Law" must be before "Run(s)"
-        preceded(tag(" Runs under the Law in inning "), u32).map(|inning| EndGameIncomeSource::RunsUnderTheLaw { inning }),
-        preceded(tag(" Run under the Law in inning "), u32).map(|inning| EndGameIncomeSource::RunsUnderTheLaw { inning }),
-        tag(" Runs").map(|_| EndGameIncomeSource::Runs),
-        tag(" Run").map(|_| EndGameIncomeSource::Runs),
-        tag(" Wither eruptions").map(|_| EndGameIncomeSource::WitherEruption),
-        tag(" Wither eruption").map(|_| EndGameIncomeSource::WitherEruption),
-        tag(" Consumption Contests").map(|_| EndGameIncomeSource::ConsumptionContest),
-        tag(" Consumption Contest").map(|_| EndGameIncomeSource::ConsumptionContest),
+        (u32, preceded(tag(" Runs under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
+        (u32, preceded(tag(" Run under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
+        (u32, tag(" Runs")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
+        (u32, tag(" Run")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
+        (u32, tag(" Wither eruptions")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),
+        (u32, tag(" Wither eruption")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),
+        (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
+        (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
+        (preceded(tag("Prosperity and "), u32), tag(" total Runs")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
+        (preceded(tag("Prosperity and "), u32), tag(" total Run")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
     )).parse(input)
 }
 
@@ -2203,7 +2205,6 @@ pub fn end_game_tokens_s18(
     let (_, team) = emoji_team_eof(emoji_team)?;
     let (input, tokens) = u32_separated.parse(input)?;
     let (input, _) = tag(" Tokens for ").parse(input)?;
-    let (input, amount) = u32.parse(input)?;
     let (input, source) = end_game_tokens_source.parse(input)?;
     let (input, _) = tag(".").parse(input)?;
 
@@ -2212,7 +2213,6 @@ pub fn end_game_tokens_s18(
         EndGameIncome {
             team,
             tokens,
-            amount,
             source,
         },
     ))

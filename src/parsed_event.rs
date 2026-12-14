@@ -1995,14 +1995,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 format!("{player} was ⚫ Eclipsed!")
             }
             Self::SourcedEndGameIncome(incomes) => {
-                let mut result = String::new();
-                for income in incomes {
-                    if !result.is_empty() {
-                        write!(result, "<br>").unwrap();
-                    }
-                    write!(result, "{}", income).unwrap();
-                }
-                result
+                incomes.iter().join("<br>")
             }
             Self::JudgmentLaw { law } => {
                 format!("ROBO-UMP: \"LAW: {law}.\"")
@@ -3588,30 +3581,46 @@ impl Display for GrowAttributeChange {
 #[strum_discriminants(derive(Display))]
 #[serde(tag = "income_type")]
 pub enum EndGameIncomeSource {
-    Runs,
-    WitherEruption,
-    ConsumptionContest,
+    Runs {
+        amount: u32,
+    },
+    WitherEruption {
+        amount: u32,
+    },
+    ConsumptionContest {
+        amount: u32,
+    },
     RunsUnderTheLaw {
+        amount: u32,
         inning: u32,
+    },
+    ProsperityAndRuns {
+        amount: u32,
     }
 }
 
-impl EndGameIncomeSource {
-    fn singular(&self) -> String {
-        match self {
-            EndGameIncomeSource::Runs => "Run".to_string(),
-            EndGameIncomeSource::WitherEruption => "Wither eruption".to_string(),
-            EndGameIncomeSource::ConsumptionContest => "Consumption Contest".to_string(),
-            EndGameIncomeSource::RunsUnderTheLaw { inning } => format!("Run under the Law in inning {inning}"),
-        }
-    }
+pub fn plural(input: u32) -> &'static str {
+    if input == 1 { "" } else { "s" }
+}
 
-    fn plural(&self) -> String {
+impl Display for EndGameIncomeSource {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
-            EndGameIncomeSource::Runs => "Runs".to_string(),
-            EndGameIncomeSource::WitherEruption => "Wither eruptions".to_string(),
-            EndGameIncomeSource::ConsumptionContest => "Consumption Contests".to_string(),
-            EndGameIncomeSource::RunsUnderTheLaw { inning } => format!("Runs under the Law in inning {inning}"),
+            EndGameIncomeSource::Runs { amount } => {
+                write!(f, "{amount} Run{}", plural(*amount))
+            }
+            EndGameIncomeSource::WitherEruption { amount } => {
+                write!(f, "{amount} Wither eruption{}", plural(*amount))
+            }
+            EndGameIncomeSource::ConsumptionContest { amount } => {
+                write!(f, "{amount} Consumption Contest{}", plural(*amount))
+            }
+            EndGameIncomeSource::RunsUnderTheLaw { amount, inning } => {
+                write!(f, "{amount} Run{} under the Law in inning {inning}", plural(*amount))
+            }
+            EndGameIncomeSource::ProsperityAndRuns { amount } => {
+                write!(f, "Prosperity and {amount} total Run{}", plural(*amount))
+            }
         }
     }
 }
@@ -3620,15 +3629,12 @@ impl EndGameIncomeSource {
 pub struct EndGameIncome<S> {
     pub team: EmojiTeam<S>,
     pub tokens: u32,
-    pub amount: u32,
     pub source: EndGameIncomeSource,
 }
 
 impl<S: Display> Display for EndGameIncome<S> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let source = if self.amount == 1 { self.source.singular() } else { self.source.plural() };
-
-        write!(f, "{} earned {} Tokens for {} {source}.", self.team, self.tokens.separate_with_commas(), self.amount)
+        write!(f, "{} earned {} Tokens for {}.", self.team, self.tokens.separate_with_commas(), self.source)
     }
 }
 
