@@ -2801,6 +2801,10 @@ pub enum Cheer {
     #[strum(to_string = "Every section piles on with relentless heckling")]
     EverySectionPilesOnWithRelentlessHeckling,
 
+    // Added in s18 (another jeer)
+    #[strum(to_string = "Mocking chants echo through the stadium")]
+    MockingChantsEchoThroughTheStadium,
+
     #[strum(default)]
     Unknown(String),
 }
