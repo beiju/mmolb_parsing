@@ -2180,6 +2180,9 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource>
         // "Run(s) under the Law" must be before "Run(s)"
         (u32, preceded(tag(" Runs under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
         (u32, preceded(tag(" Run under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
+        // "Run(s) scored on hits" must be before "Run(s)"
+        (u32, tag(" Runs scored on hits")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { amount }),
+        (u32, tag(" Run scored on a hit")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { amount }),
         (u32, tag(" Runs")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
         (u32, tag(" Run")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
         (u32, tag(" Wither eruptions")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),

@@ -3596,7 +3596,10 @@ pub enum EndGameIncomeSource {
     },
     ProsperityAndRuns {
         amount: u32,
-    }
+    },
+    RunsScoredOnHits {
+        amount: u32,
+    },
 }
 
 pub fn plural(input: u32) -> &'static str {
@@ -3620,6 +3623,9 @@ impl Display for EndGameIncomeSource {
             }
             EndGameIncomeSource::ProsperityAndRuns { amount } => {
                 write!(f, "Prosperity and {amount} total Run{}", plural(*amount))
+            }
+            EndGameIncomeSource::RunsScoredOnHits { amount } => {
+                write!(f, "{amount} Run{} scored on {}", plural(*amount), if *amount == 1 { "a hit" } else { "hits" })
             }
         }
     }
