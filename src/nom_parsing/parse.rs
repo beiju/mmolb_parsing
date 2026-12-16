@@ -2191,6 +2191,8 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource>
         (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
         (preceded(tag("Prosperity and "), u32), tag(" total Runs")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
         (preceded(tag("Prosperity and "), u32), tag(" total Run")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
+        (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
+        (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
     )).parse(input)
 }
 
