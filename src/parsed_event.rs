@@ -3582,27 +3582,27 @@ impl Display for GrowAttributeChange {
 #[serde(tag = "income_type")]
 pub enum EndGameIncomeSource<S> {
     Runs {
-        amount: u32,
+        runs: u32,
     },
     WitherEruption {
-        amount: u32,
+        eruptions: u32,
     },
     ConsumptionContest {
-        amount: u32,
+        contests: u32,
     },
     RunsUnderTheLaw {
-        amount: u32,
+        runs: u32,
         inning: u32,
     },
     WeatherAndRuns {
         weather_name: S,
-        amount: u32,
+        runs: u32,
     },
     RunsScoredOnHits {
-        amount: u32,
+        runs: u32,
     },
     DoublePlays {
-        amount: u32,
+        double_plays: u32,
     },
 }
 
@@ -3613,25 +3613,25 @@ pub fn plural(input: u32) -> &'static str {
 impl<S: Display> Display for EndGameIncomeSource<S> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
-            EndGameIncomeSource::Runs { amount } => {
+            EndGameIncomeSource::Runs { runs: amount } => {
                 write!(f, "{amount} Run{}", plural(*amount))
             }
-            EndGameIncomeSource::WitherEruption { amount } => {
+            EndGameIncomeSource::WitherEruption { eruptions: amount } => {
                 write!(f, "{amount} Wither eruption{}", plural(*amount))
             }
-            EndGameIncomeSource::ConsumptionContest { amount } => {
+            EndGameIncomeSource::ConsumptionContest { contests: amount } => {
                 write!(f, "{amount} Consumption Contest{}", plural(*amount))
             }
-            EndGameIncomeSource::RunsUnderTheLaw { amount, inning } => {
+            EndGameIncomeSource::RunsUnderTheLaw { runs: amount, inning } => {
                 write!(f, "{amount} Run{} under the Law in inning {inning}", plural(*amount))
             }
-            EndGameIncomeSource::WeatherAndRuns { weather_name, amount } => {
+            EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount } => {
                 write!(f, "{weather_name} and {amount} total Run{}", plural(*amount))
             }
-            EndGameIncomeSource::RunsScoredOnHits { amount } => {
+            EndGameIncomeSource::RunsScoredOnHits { runs: amount } => {
                 write!(f, "{amount} Run{} scored on {}", plural(*amount), if *amount == 1 { "a hit" } else { "hits" })
             }
-            EndGameIncomeSource::DoublePlays { amount } => {
+            EndGameIncomeSource::DoublePlays { double_plays: amount } => {
                 write!(f, "{amount} Double Play{}", plural(*amount))
             }
         }

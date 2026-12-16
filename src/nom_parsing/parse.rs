@@ -2178,21 +2178,21 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<
     // Each plural must be before the corresponding singular
     alt((
         // "Run(s) under the Law" must be before "Run(s)"
-        (u32, preceded(tag(" Runs under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
-        (u32, preceded(tag(" Run under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { amount, inning }),
+        (u32, preceded(tag(" Runs under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { runs: amount, inning }),
+        (u32, preceded(tag(" Run under the Law in inning "), u32)).map(|(amount, inning)| EndGameIncomeSource::RunsUnderTheLaw { runs: amount, inning }),
         // "Run(s) scored on hits" must be before "Run(s)"
-        (u32, tag(" Runs scored on hits")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { amount }),
-        (u32, tag(" Run scored on a hit")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { amount }),
-        (u32, tag(" Runs")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
-        (u32, tag(" Run")).map(|(amount, _)| EndGameIncomeSource::Runs { amount }),
-        (u32, tag(" Wither eruptions")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),
-        (u32, tag(" Wither eruption")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),
-        (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
-        (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
-        ((parse_terminated(" and "), u32), tag(" total Runs")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, amount }),
-        ((parse_terminated(" and "), u32), tag(" total Run")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, amount }),
-        (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
-        (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
+        (u32, tag(" Runs scored on hits")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { runs: amount }),
+        (u32, tag(" Run scored on a hit")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { runs: amount }),
+        (u32, tag(" Runs")).map(|(amount, _)| EndGameIncomeSource::Runs { runs: amount }),
+        (u32, tag(" Run")).map(|(amount, _)| EndGameIncomeSource::Runs { runs: amount }),
+        (u32, tag(" Wither eruptions")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { eruptions: amount }),
+        (u32, tag(" Wither eruption")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { eruptions: amount }),
+        (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { contests: amount }),
+        (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { contests: amount }),
+        ((parse_terminated(" and "), u32), tag(" total Runs")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount }),
+        ((parse_terminated(" and "), u32), tag(" total Run")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount }),
+        (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
+        (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
     )).parse(input)
 }
 
