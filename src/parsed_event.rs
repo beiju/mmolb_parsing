@@ -3612,6 +3612,9 @@ pub enum EndGameIncomeSource<S> {
     DoublePlays {
         double_plays: u32,
     },
+    Party {
+        parties: u32,
+    },
 }
 
 pub fn plural(input: u32) -> &'static str {
@@ -3641,6 +3644,9 @@ impl<S: Display> Display for EndGameIncomeSource<S> {
             }
             EndGameIncomeSource::DoublePlays { double_plays: amount } => {
                 write!(f, "{amount} Double Play{}", plural(*amount))
+            }
+            EndGameIncomeSource::Party { parties: amount } => {
+                write!(f, "{amount} {}", if *amount == 1 { "Party" } else { "Parties" })
             }
         }
     }

@@ -2197,6 +2197,8 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<
         ((parse_terminated(" and "), u32), tag(" total Run")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount }),
         (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
         (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
+        (u32, tag(" Parties")).map(|(amount, _)| EndGameIncomeSource::Party { parties: amount }),
+        (u32, tag(" Party")).map(|(amount, _)| EndGameIncomeSource::Party { parties: amount }),
     )).parse(input)
 }
 
