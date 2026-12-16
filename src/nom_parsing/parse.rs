@@ -1244,8 +1244,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
         .and(opt(temporary_corruption))
+        .and(opt(wither_eruption))
         .map(
-            |((
+            |(((
                 (
                     (
                         (
@@ -1263,7 +1264,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            ), temporary_corruption)| ParsedEventMessage::Strike {
+            ), temporary_corruption), wither_eruption)| ParsedEventMessage::Strike {
                 strike,
                 steals,
                 count,
@@ -1276,6 +1277,7 @@ fn pitch<'parse, 'output: 'parse>(
                 surprise_strike,
                 assassinations,
                 temporary_corruption,
+                wither_eruption,
             },
         );
 
@@ -1289,8 +1291,9 @@ fn pitch<'parse, 'output: 'parse>(
         .and(opt(wither(parsing_context)))
         .and(efflorescences)
         .and(opt(temporary_corruption))
+        .and(opt(wither_eruption))
         .map(
-            |((
+            |(((
                 (
                     (
                         (((((assassinations, foul), count), steals), aurora_photos), cheer),
@@ -1299,7 +1302,7 @@ fn pitch<'parse, 'output: 'parse>(
                     wither,
                 ),
                 efflorescence,
-            ), temporary_corruption) | ParsedEventMessage::Foul {
+            ), temporary_corruption), wither_eruption) | ParsedEventMessage::Foul {
                 foul,
                 steals,
                 count,
@@ -1310,6 +1313,7 @@ fn pitch<'parse, 'output: 'parse>(
                 efflorescence,
                 assassinations,
                 temporary_corruption,
+                wither_eruption,
             },
         );
 

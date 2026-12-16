@@ -1039,9 +1039,10 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             surprise_strike,
             assassinations,
             temporary_corruption,
+            wither_eruption,
         } => {
             format!(
-                "strike: {strike}, steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}, surprise_strike: {}, assassinations: {}, temporary_corruption: {}",
+                "strike: {strike}, steals: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}, surprise_strike: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 steals.len(),
                 cheer.is_some(),
                 aurora_photos.is_some(),
@@ -1052,6 +1053,7 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
                 surprise_strike,
                 assassinations.len(),
                 temporary_corruption.is_some(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::Foul {
@@ -1065,9 +1067,10 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             efflorescence,
             assassinations,
             temporary_corruption,
+            wither_eruption,
         } => {
             format!(
-                "foul: {foul}, steals: {}, cheer: {}, aurora_photos: {}, door_prizes: {}, wither: {}, efflorescence: {}, assassinations: {}, temporary_corruption: {}",
+                "foul: {foul}, steals: {}, cheer: {}, aurora_photos: {}, door_prizes: {}, wither: {}, efflorescence: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 steals.len(),
                 cheer.is_some(),
                 aurora_photos.is_some(),
@@ -1076,6 +1079,7 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
                 efflorescence.len(),
                 assassinations.len(),
                 temporary_corruption.is_some(),
+                wither_eruption.is_some(),
             )
         }
         ParsedEventMessage::Walk {
