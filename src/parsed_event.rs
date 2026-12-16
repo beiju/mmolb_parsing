@@ -161,6 +161,7 @@ pub enum ParsedEventMessage<S> {
         ejection: Option<Ejection<S>>,
         wither: Option<WitherStruggle<S>>,
         assassinations: Vec<Assassination<S>>,
+        temporary_corruption: Option<S>,
         wither_eruption: Option<S>,
     },
     HitByPitch {
@@ -1359,6 +1360,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 ejection,
                 wither,
                 assassinations,
+                temporary_corruption,
                 wither_eruption,
             } => {
                 let assassinations = assassinations
@@ -1381,11 +1383,13 @@ impl<S: Display> ParsedEventMessage<S> {
                 let wither = wither
                     .as_ref()
                     .map_or_else(String::new, |wither| format!(" {}", wither));
+                let temporary_corruption = temporary_corruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} was Corrupted by the 🥀 Wither."));
                 let wither_eruption = wither_eruption.as_ref()
                     .map_or_else(String::new, |name| format!("<br>{name} erupted in a shower of Tokens!"));
 
                 // Proof cheer is before ejection: https://mmolb.com/watch/6887e503f142e23550fc1254?event=369
-                format!("{assassinations}{space}Ball 4. {batter} walks.{scores_and_advances}{aurora_photos}{cheer}{ejection}{wither}{wither_eruption}")
+                format!("{assassinations}{space}Ball 4. {batter} walks.{scores_and_advances}{aurora_photos}{cheer}{ejection}{wither}{temporary_corruption}{wither_eruption}")
             }
             Self::HitByPitch {
                 batter,

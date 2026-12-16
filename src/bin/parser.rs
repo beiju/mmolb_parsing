@@ -1091,16 +1091,18 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             ejection,
             wither,
             assassinations,
+            temporary_corruption,
             wither_eruption,
         } => {
             format!(
-                "scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}, wither_eruption: {}",
+                "scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, wither: {}, assassinations: {}, temporary_corruption: {}, wither_eruption: {}",
                 scores.len(),
                 cheer.is_some(),
                 aurora_photos.is_some(),
                 ejection.is_some(),
                 wither.is_some(),
                 assassinations.len(),
+                temporary_corruption.is_some(),
                 wither_eruption.is_some(),
             )
         }
