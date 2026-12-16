@@ -2174,7 +2174,7 @@ fn end_game_tokens_s13(
     ))
 }
 
-fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource> {
+fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<&str>> {
     // Each plural must be before the corresponding singular
     alt((
         // "Run(s) under the Law" must be before "Run(s)"
@@ -2189,8 +2189,8 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource>
         (u32, tag(" Wither eruption")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { amount }),
         (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
         (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { amount }),
-        (preceded(tag("Prosperity and "), u32), tag(" total Runs")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
-        (preceded(tag("Prosperity and "), u32), tag(" total Run")).map(|(amount, _)| EndGameIncomeSource::ProsperityAndRuns { amount }),
+        ((parse_terminated(" and "), u32), tag(" total Runs")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, amount }),
+        ((parse_terminated(" and "), u32), tag(" total Run")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, amount }),
         (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
         (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { amount }),
     )).parse(input)

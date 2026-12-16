@@ -3580,7 +3580,7 @@ impl Display for GrowAttributeChange {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, EnumDiscriminants)]
 #[strum_discriminants(derive(Display))]
 #[serde(tag = "income_type")]
-pub enum EndGameIncomeSource {
+pub enum EndGameIncomeSource<S> {
     Runs {
         amount: u32,
     },
@@ -3594,7 +3594,8 @@ pub enum EndGameIncomeSource {
         amount: u32,
         inning: u32,
     },
-    ProsperityAndRuns {
+    WeatherAndRuns {
+        weather_name: S,
         amount: u32,
     },
     RunsScoredOnHits {
@@ -3609,7 +3610,7 @@ pub fn plural(input: u32) -> &'static str {
     if input == 1 { "" } else { "s" }
 }
 
-impl Display for EndGameIncomeSource {
+impl<S: Display> Display for EndGameIncomeSource<S> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
             EndGameIncomeSource::Runs { amount } => {
@@ -3624,8 +3625,8 @@ impl Display for EndGameIncomeSource {
             EndGameIncomeSource::RunsUnderTheLaw { amount, inning } => {
                 write!(f, "{amount} Run{} under the Law in inning {inning}", plural(*amount))
             }
-            EndGameIncomeSource::ProsperityAndRuns { amount } => {
-                write!(f, "Prosperity and {amount} total Run{}", plural(*amount))
+            EndGameIncomeSource::WeatherAndRuns { weather_name, amount } => {
+                write!(f, "{weather_name} and {amount} total Run{}", plural(*amount))
             }
             EndGameIncomeSource::RunsScoredOnHits { amount } => {
                 write!(f, "{amount} Run{} scored on {}", plural(*amount), if *amount == 1 { "a hit" } else { "hits" })
@@ -3641,7 +3642,7 @@ impl Display for EndGameIncomeSource {
 pub struct EndGameIncome<S> {
     pub team: EmojiTeam<S>,
     pub tokens: u32,
-    pub source: EndGameIncomeSource,
+    pub source: EndGameIncomeSource<S>,
 }
 
 impl<S: Display> Display for EndGameIncome<S> {
