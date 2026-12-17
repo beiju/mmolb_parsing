@@ -418,7 +418,10 @@ pub enum ParsedEventMessage<S> {
     },
 
     // Season 18
-    SourcedEndGameIncome(Vec<TeamEndGameIncome<S>>),
+    SourcedEndGameIncome {
+        to_teams: Vec<TeamEndGameIncome<S>>,
+        to_league: Option<LeagueEndGameIncome<S>>
+    },
     // I might parse specific laws later, haven't decided yet
     JudgmentLaw {
         law: S,
@@ -2006,8 +2009,17 @@ impl<S: Display> ParsedEventMessage<S> {
             Self::SolarEclipsePlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
             }
-            Self::SourcedEndGameIncome(incomes) => {
-                incomes.iter().join("<br>")
+            Self::SourcedEndGameIncome { to_teams, to_league } => {
+                let mut result = to_teams.iter().join("<br>");
+                if let Some(to_league) = to_league {
+                    write!(
+                        result,
+                        "<br>The {} Silver Spire Lottery earned {} Tokens from Prosperity.",
+                        to_league.league_name,
+                        to_league.tokens.separate_with_commas(),
+                    ).unwrap();
+                }
+                result
             }
             Self::JudgmentLaw { law } => {
                 format!("ROBO-UMP: \"LAW: {law}.\"")

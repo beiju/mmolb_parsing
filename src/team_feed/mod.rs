@@ -3,10 +3,9 @@ use std::fmt::Display;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use serde_with::serde_as;
-use thousands::Separable;
 use crate::enums::{BenchSlot, PositionType, Slot, WithNumberSign};
 use crate::feed_event::{AttributeChange, GreaterAugment};
-use crate::parsed_event::{EmojiPlayer, EmojiTeam, TeamEndGameIncome, GrowAttributeChange, Item, LeagueEndGameIncome};
+use crate::parsed_event::{EmojiPlayer, EmojiTeam, TeamEndGameIncome, GrowAttributeChange, Item};
 use crate::{
     enums::{Attribute, FeedEventType, ModificationType},
     feed_event::{
@@ -302,10 +301,7 @@ pub enum ParsedTeamFeedEventText<S> {
     PlayerEclipsed {
         player: EmojiPlayer<S>,
     },
-    SourcedEndGameIncome {
-        to_teams: Vec<TeamEndGameIncome<S>>,
-        to_league: Option<LeagueEndGameIncome<S>>
-    },
+    SourcedEndGameIncome(Vec<TeamEndGameIncome<S>>),
 }
 
 impl<S: Display> ParsedTeamFeedEventText<S> {
@@ -611,17 +607,8 @@ impl<S: Display> ParsedTeamFeedEventText<S> {
             ParsedTeamFeedEventText::PlayerEclipsed { player } => {
                 format!("{player} was ⚫ Eclipsed!")
             }
-            ParsedTeamFeedEventText::SourcedEndGameIncome { to_teams, to_league } => {
-                let mut result = to_teams.iter().join(" ");
-                if let Some(to_league) = to_league {
-                    write!(
-                        result,
-                        "<br>The {} Silver Spire Lottery earned {} Tokens from Prosperity.",
-                        to_league.league_name,
-                        to_league.tokens.separate_with_commas(),
-                    ).unwrap();
-                }
-                result
+            ParsedTeamFeedEventText::SourcedEndGameIncome(income) => {
+                income.iter().join(" ")
             }
         }
     }

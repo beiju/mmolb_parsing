@@ -2252,7 +2252,7 @@ pub fn end_game_tokens_to_league_s18(
 pub fn end_game_tokens_s18(
     input: &str,
 ) -> IResult<'_, &str, (Vec<TeamEndGameIncome<&str>>, Option<LeagueEndGameIncome<&str>>)> {
-    let (input, to_team) = separated_list1(tag(" "), end_game_tokens_to_team_s18).parse(input)?;
+    let (input, to_team) = separated_list1(tag("<br>"), end_game_tokens_to_team_s18).parse(input)?;
     let (input, to_league) = opt(end_game_tokens_to_league_s18).parse(input)?;
 
     Ok((input, (to_team, to_league)))
@@ -2269,7 +2269,8 @@ fn end_game_tokens<'parse, 'output: 'parse>(
                 losing_team_income,
             }
         }),
-        separated_list1(tag("<br>"), end_game_tokens_to_team_s18).map(ParsedEventMessage::SourcedEndGameIncome),
+        end_game_tokens_s18
+            .map(|(to_teams, to_league)| ParsedEventMessage::SourcedEndGameIncome { to_teams, to_league }),
     )))
 }
 

@@ -31,7 +31,7 @@ use nom::{
     sequence::{delimited, preceded, separated_pair, terminated},
     Finish, Parser,
 };
-use crate::nom_parsing::parse::end_game_tokens_s18;
+use crate::nom_parsing::parse::end_game_tokens_to_team_s18;
 
 trait TeamFeedEventParser<'output>:
     Parser<&'output str, Output = ParsedTeamFeedEventText<&'output str>, Error = Error<'output>>
@@ -175,8 +175,8 @@ fn game(event: &FeedEvent) -> impl TeamFeedEventParser<'_> {
                 }),
                 end_game_earnings("🏵️")
                     .map(|(team, pollen)| ParsedTeamFeedEventText::EndGamePollen { team, pollen }),
-                end_game_tokens_s18
-                    .map(|(to_teams, to_league)| ParsedTeamFeedEventText::SourcedEndGameIncome { to_teams, to_league }),
+                separated_list1(tag(" "), end_game_tokens_to_team_s18)
+                    .map(ParsedTeamFeedEventText::SourcedEndGameIncome),
                 fail(),
             )),
         )),
