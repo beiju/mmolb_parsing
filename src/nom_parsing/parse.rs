@@ -8,7 +8,7 @@ use super::{
     ParsingContext,
 };
 use crate::nom_parsing::shared::{assassination, double_trouble, efflorescences, either_team_emoji, failed_ejection_tail, parse_until_exclamation_point_eof, parse_until_period_eof, side_team, swept_away, temporary_corruption, verify_player_name, verify_team_name, wither, wither_eruption, Error, IResult};
-use crate::parsed_event::{AugmentedWeather, BasicPitcherSwap, ContainResult, EndGameIncome, EndGameIncomeSource, PartyDurabilityLoss, PlacedPlayer, WitherResult};
+use crate::parsed_event::{AugmentedWeather, BasicPitcherSwap, ContainResult, TeamEndGameIncome, EndGameIncomeSource, PartyDurabilityLoss, PlacedPlayer, WitherResult, LeagueEndGameIncome};
 use crate::{enums::Place, nom_parsing::shared::try_all_consuming_splits_char};
 use crate::{enums::PollenCount, nom_parsing::shared::try_all_consuming_splits_str};
 use crate::{
@@ -2211,9 +2211,9 @@ fn u32_separated(input: &str) -> IResult<'_, &str, u32> {
     ).parse(input)
 }
 
-pub fn end_game_tokens_s18(
+pub fn end_game_tokens_to_team_s18(
     input: &str,
-) -> IResult<'_, &str, EndGameIncome<&str>> {
+) -> IResult<'_, &str, TeamEndGameIncome<&str>> {
     let (input, emoji_team) = parse_terminated(" earned ").parse(input)?;
     let (_, team) = emoji_team_eof(emoji_team)?;
     let (input, tokens) = u32_separated.parse(input)?;
@@ -2223,12 +2223,39 @@ pub fn end_game_tokens_s18(
 
     Ok((
         input,
-        EndGameIncome {
+        TeamEndGameIncome {
             team,
             tokens,
             source,
         },
     ))
+}
+
+// This also parses the <br> that separates it from the other earnings
+pub fn end_game_tokens_to_league_s18(
+    input: &str,
+) -> IResult<'_, &str, LeagueEndGameIncome<&str>> {
+    let (input, _) = tag("<br>The ").parse(input)?;
+    let (input, league_name) = parse_terminated(" Silver Spire Lottery earned ").parse(input)?;
+    let (input, tokens) = u32_separated.parse(input)?;
+    let (input, _) = tag(" Tokens from Prosperity.").parse(input)?;
+
+    Ok((
+        input,
+        LeagueEndGameIncome {
+            league_name,
+            tokens,
+        },
+    ))
+}
+
+pub fn end_game_tokens_s18(
+    input: &str,
+) -> IResult<'_, &str, (Vec<TeamEndGameIncome<&str>>, Option<LeagueEndGameIncome<&str>>)> {
+    let (input, to_team) = separated_list1(tag(" "), end_game_tokens_to_team_s18).parse(input)?;
+    let (input, to_league) = opt(end_game_tokens_to_league_s18).parse(input)?;
+
+    Ok((input, (to_team, to_league)))
 }
 
 fn end_game_tokens<'parse, 'output: 'parse>(
@@ -2242,7 +2269,7 @@ fn end_game_tokens<'parse, 'output: 'parse>(
                 losing_team_income,
             }
         }),
-        separated_list1(tag("<br>"), end_game_tokens_s18).map(ParsedEventMessage::SourcedEndGameIncome),
+        separated_list1(tag("<br>"), end_game_tokens_to_team_s18).map(ParsedEventMessage::SourcedEndGameIncome),
     )))
 }
 

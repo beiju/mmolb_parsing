@@ -418,7 +418,7 @@ pub enum ParsedEventMessage<S> {
     },
 
     // Season 18
-    SourcedEndGameIncome(Vec<EndGameIncome<S>>),
+    SourcedEndGameIncome(Vec<TeamEndGameIncome<S>>),
     // I might parse specific laws later, haven't decided yet
     JudgmentLaw {
         law: S,
@@ -3661,13 +3661,19 @@ impl<S: Display> Display for EndGameIncomeSource<S> {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct EndGameIncome<S> {
+pub struct TeamEndGameIncome<S> {
     pub team: EmojiTeam<S>,
     pub tokens: u32,
     pub source: EndGameIncomeSource<S>,
 }
 
-impl<S: Display> Display for EndGameIncome<S> {
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct LeagueEndGameIncome<S> {
+    pub league_name: S,
+    pub tokens: u32,
+}
+
+impl<S: Display> Display for TeamEndGameIncome<S> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         write!(f, "{} earned {} Tokens for {}.", self.team, self.tokens.separate_with_commas(), self.source)
     }

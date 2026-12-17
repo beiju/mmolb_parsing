@@ -175,8 +175,8 @@ fn game(event: &FeedEvent) -> impl TeamFeedEventParser<'_> {
                 }),
                 end_game_earnings("🏵️")
                     .map(|(team, pollen)| ParsedTeamFeedEventText::EndGamePollen { team, pollen }),
-                separated_list1(tag(" "), end_game_tokens_s18)
-                    .map(ParsedTeamFeedEventText::SourcedEndGameIncome),
+                end_game_tokens_s18
+                    .map(|(to_teams, to_league)| ParsedTeamFeedEventText::SourcedEndGameIncome { to_teams, to_league }),
                 fail(),
             )),
         )),
