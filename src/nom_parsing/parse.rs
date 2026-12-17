@@ -1141,14 +1141,15 @@ fn pitch<'parse, 'output: 'parse>(
     .and(door_prizes)
     .and(opt(wither(parsing_context)))
     .and(efflorescences)
+    .and(opt(temporary_corruption))
     .map(
-        |(
+        |((
             (
                 (((((batter, (scores, advances)), aurora_photos), cheer), ejection), door_prizes),
                 wither,
             ),
             efflorescence,
-        )| ParsedEventMessage::HitByPitch {
+        ), temporary_corruption)| ParsedEventMessage::HitByPitch {
             batter,
             scores,
             advances,
@@ -1158,6 +1159,7 @@ fn pitch<'parse, 'output: 'parse>(
             door_prizes,
             wither,
             efflorescence,
+            temporary_corruption,
         },
     );
 

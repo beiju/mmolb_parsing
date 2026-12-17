@@ -1116,8 +1116,19 @@ fn check<S>(event: &ParsedEventMessage<S>) -> String {
             door_prizes,
             wither,
             efflorescence,
+            temporary_corruption,
         } => {
-            format!("scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}", scores.len(), cheer.is_some(), aurora_photos.is_some(), ejection.is_some(), door_prizes.len(), wither.is_some(), efflorescence.len())
+            format!(
+                "scores: {}, cheer: {}, aurora_photos: {}, ejection: {}, door_prizes: {}, wither: {}, efflorescence: {}, temporary_corruption: {}",
+                scores.len(),
+                cheer.is_some(),
+                aurora_photos.is_some(),
+                ejection.is_some(),
+                door_prizes.len(),
+                wither.is_some(),
+                efflorescence.len(),
+                temporary_corruption.is_some(),
+            )
         }
         ParsedEventMessage::FairBall {
             batter: _,

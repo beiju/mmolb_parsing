@@ -174,6 +174,7 @@ pub enum ParsedEventMessage<S> {
         door_prizes: Vec<DoorPrize<S>>,
         wither: Option<WitherStruggle<S>>,
         efflorescence: Vec<Efflorescence<S>>,
+        temporary_corruption: Option<S>,
     },
     FairBall {
         batter: S,
@@ -1404,6 +1405,7 @@ impl<S: Display> ParsedEventMessage<S> {
                 door_prizes,
                 wither,
                 efflorescence,
+                temporary_corruption,
             } => {
                 let scores_and_advances = unparse_scores_and_advances(scores, advances);
                 let space = old_space(context, event_index);
@@ -1429,7 +1431,9 @@ impl<S: Display> ParsedEventMessage<S> {
                     .chain(efflorescence.iter().map(|d| d.unparse()))
                     .collect::<Vec<_>>()
                     .join("<br>🌹 ");
-                format!("{space}{batter}{hbp_text}.{scores_and_advances}{aurora_photos}{cheer}{ejection}{door_prizes}{wither}{efflorescence}")
+                let temporary_corruption = temporary_corruption.as_ref()
+                    .map_or_else(String::new, |name| format!("<br>{name} was Corrupted by the 🥀 Wither."));
+                format!("{space}{batter}{hbp_text}.{scores_and_advances}{aurora_photos}{cheer}{ejection}{door_prizes}{wither}{efflorescence}{temporary_corruption}")
             }
             Self::FairBall {
                 batter,
