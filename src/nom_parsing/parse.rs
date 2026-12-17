@@ -2224,6 +2224,8 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<
         (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
         (u32, tag(" Parties")).map(|(amount, _)| EndGameIncomeSource::Party { parties: amount }),
         (u32, tag(" Party")).map(|(amount, _)| EndGameIncomeSource::Party { parties: amount }),
+        (u32, tag(" Players swept away in Flood")).map(|(amount, _)| EndGameIncomeSource::Flood { players_swept: amount }),
+        (u32, tag(" Player swept away in Flood")).map(|(amount, _)| EndGameIncomeSource::Flood { players_swept: amount }),
     )).parse(input)
 }
 

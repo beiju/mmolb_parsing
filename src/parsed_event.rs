@@ -3659,6 +3659,9 @@ pub enum EndGameIncomeSource<S> {
     Party {
         parties: u32,
     },
+    Flood {
+        players_swept: u32,
+    },
 }
 
 pub fn plural(input: u32) -> &'static str {
@@ -3692,6 +3695,9 @@ impl<S: Display> Display for EndGameIncomeSource<S> {
             }
             EndGameIncomeSource::Party { parties: amount } => {
                 write!(f, "{amount} {}", if *amount == 1 { "Party" } else { "Parties" })
+            }
+            EndGameIncomeSource::Flood { players_swept: amount } => {
+                write!(f, "{amount} Player{} swept away in Flood", plural(*amount))
             }
         }
     }
