@@ -2215,6 +2215,8 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<
         (u32, tag(" Run scored on a hit")).map(|(amount, _)| EndGameIncomeSource::RunsScoredOnHits { runs: amount }),
         (u32, tag(" Runs")).map(|(amount, _)| EndGameIncomeSource::Runs { runs: amount }),
         (u32, tag(" Run")).map(|(amount, _)| EndGameIncomeSource::Runs { runs: amount }),
+        (u32, tag(" Strikeouts")).map(|(amount, _)| EndGameIncomeSource::Strikeouts { strikeouts: amount }),
+        (u32, tag(" Strikeout")).map(|(amount, _)| EndGameIncomeSource::Strikeouts { strikeouts: amount }),
         (u32, tag(" Wither eruptions")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { eruptions: amount }),
         (u32, tag(" Wither eruption")).map(|(amount, _)| EndGameIncomeSource::WitherEruption { eruptions: amount }),
         (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { contests: amount }),

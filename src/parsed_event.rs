@@ -3640,6 +3640,9 @@ pub enum EndGameIncomeSource<S> {
     Runs {
         runs: u32,
     },
+    Strikeouts {
+        strikeouts: u32,
+    },
     WitherEruption {
         eruptions: u32,
     },
@@ -3677,6 +3680,9 @@ impl<S: Display> Display for EndGameIncomeSource<S> {
         match self {
             EndGameIncomeSource::Runs { runs: amount } => {
                 write!(f, "{amount} Run{}", plural(*amount))
+            }
+            EndGameIncomeSource::Strikeouts { strikeouts: amount } => {
+                write!(f, "{amount} Strikeout{}", plural(*amount))
             }
             EndGameIncomeSource::WitherEruption { eruptions: amount } => {
                 write!(f, "{amount} Wither eruption{}", plural(*amount))
