@@ -2196,6 +2196,7 @@ fn end_game_tokens_source(input: &str) -> IResult<'_, &str, EndGameIncomeSource<
         (u32, tag(" Consumption Contests")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { contests: amount }),
         (u32, tag(" Consumption Contest")).map(|(amount, _)| EndGameIncomeSource::ConsumptionContest { contests: amount }),
         ((parse_terminated(" and "), u32), tag(" total Runs")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount }),
+        // This isn't pluralized properly as of s18d4 but we may as well support it if it's ever fixed
         ((parse_terminated(" and "), u32), tag(" total Run")).map(|((weather_name, amount), _)| EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount }),
         (u32, tag(" Double Plays")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),
         (u32, tag(" Double Play")).map(|(amount, _)| EndGameIncomeSource::DoublePlays { double_plays: amount }),

@@ -3657,7 +3657,8 @@ impl<S: Display> Display for EndGameIncomeSource<S> {
                 write!(f, "{amount} Run{} under the Law in inning {inning}", plural(*amount))
             }
             EndGameIncomeSource::WeatherAndRuns { weather_name, runs: amount } => {
-                write!(f, "{weather_name} and {amount} total Run{}", plural(*amount))
+                // This message isn't pluralized properly in MMOLB
+                write!(f, "{weather_name} and {amount} total Runs")
             }
             EndGameIncomeSource::RunsScoredOnHits { runs: amount } => {
                 write!(f, "{amount} Run{} scored on {}", plural(*amount), if *amount == 1 { "a hit" } else { "hits" })
