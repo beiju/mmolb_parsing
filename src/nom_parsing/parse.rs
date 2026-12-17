@@ -1876,6 +1876,7 @@ fn weather_consumption<'parse, 'output: 'parse>(
             weather_consumption_end_contest(),
             weather_consumption_end_contest_tie(),
             weather_consumption_end_contest_simple(),
+            weather_consumption_end_contest_simple_tie(),
         ))
         .parse(input)?;
 
@@ -2093,6 +2094,27 @@ fn weather_consumption_end_contest_simple<'parse, 'output: 'parse>(
                 food,
                 food_emoji,
                 winning_player,
+            },
+        ))
+    }
+}
+
+fn weather_consumption_end_contest_simple_tie<'parse, 'output: 'parse>(
+) -> impl MyParser<'output, WeatherConsumptionEvents<&'output str>> + 'parse {
+    |input| {
+        let (input, _) = tag("The Consumption Contest ends in a tie at ").parse(input)?;
+        let (input, final_score) = u32(input)?;
+        let (input, _) = tag(" ").parse(input)?;
+        let (input, food_emoji) = opt(terminated(emoji, tag(" "))).parse(input)?;
+        let (input, food) = FoodName::parse(input)?;
+        let (input, _) = tag(" Consumed!").parse(input)?;
+
+        Ok((
+            input,
+            WeatherConsumptionEvents::EndContestSimpleTie {
+                final_score,
+                food,
+                food_emoji,
             },
         ))
     }

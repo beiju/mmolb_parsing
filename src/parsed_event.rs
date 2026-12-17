@@ -3398,6 +3398,11 @@ pub enum WeatherConsumptionEvents<S> {
         food: FoodName,
         winning_player: EmojiPlayer<S>,
     },
+    EndContestSimpleTie {
+        final_score: u32,
+        food_emoji: Option<S>,
+        food: FoodName,
+    },
 }
 
 impl<S: Display> WeatherConsumptionEvents<S> {
@@ -3475,6 +3480,18 @@ impl<S: Display> WeatherConsumptionEvents<S> {
                     food.to_string()
                 };
                 format!("{winning_player} wins the Consumption Contest with {winning_score} {food} Consumed!")
+            }
+            WeatherConsumptionEvents::EndContestSimpleTie {
+                final_score,
+                food_emoji,
+                food,
+            } => {
+                let food = if let Some(emoji) = food_emoji {
+                    format!("{emoji} {food}")
+                } else {
+                    food.to_string()
+                };
+                format!("The Consumption Contest ends in a tie at {final_score} {food} Consumed!")
             }
         }
     }
@@ -3560,6 +3577,13 @@ impl<S: AsRef<str>> WeatherConsumptionEvents<S> {
                 food_emoji: food_emoji.as_ref().map(|s| s.as_ref()),
                 food: *food,
                 winning_player: winning_player.as_ref(),
+            },
+            WeatherConsumptionEvents::EndContestSimpleTie {
+                final_score, food_emoji, food
+            } => WeatherConsumptionEvents::EndContestSimpleTie {
+                final_score: *final_score,
+                food_emoji: food_emoji.as_ref().map(|s| s.as_ref()),
+                food: *food,
             }
         }
     }
